@@ -16,21 +16,63 @@ window.PROFILE = {
     { label: "GitHub", value: "WHZ2003", href: "https://github.com/WHZ2003" }
   ],
 
-  /* Computer: the chapters inside the screen. courses: [group name, [[course, code], ...]] */
+  /* Computer: the chapters inside the screen. Each has course folders (lab/courses.js draws one sheet per course, by code).
+     made: spines of the projects that came out of the course */
   journey: [
     {
       title: "University of Illinois Urbana-Champaign", short: "UIUC", color: "#e8602c",
       when: "Aug 2022 – May 2026",
-      text: "B.S. in Electrical and Computer Engineering, GPA 3.98 / 4.00.",
+      text: "B.S. in Computer Engineering, GPA 3.98 / 4.00.",
       points: [
         "Researched 3D reconstruction with Prof. Zhen Peng and decision modeling with Prof. Ivan Thomas Abraham",
         "Course assistant for CS 374 and ECE 220"
       ],
-      coursesTitle: "Selected courses",
-      courses: [
-        ["Vision and learning", [["Deep Learning for Computer Vision", "ECE 494"], ["Applied Machine Learning", "CS 441"], ["Programming Methods for Machine Learning", "ECE 364"]]],
-        ["Signals and math", [["Digital Signal Processing", "ECE 310"], ["Probability with Engineering Applications", "ECE 313"], ["Linear Algebra with Computational Applications", "MATH 257"], ["Numerical Methods I", "CS 357"]]],
-        ["Systems and software", [["Digital Systems Laboratory", "ECE 385"], ["Computer Systems Engineering", "ECE 391"], ["Algorithms and Models of Computation", "ECE 374"], ["Data Structures", "CS 225"], ["Database Systems", "CS 411"], ["Game Development", "CS 415"]]]
+      folders: [
+        { title: "Vision and learning", color: "#ff8a5c", pen: "#e8602c", ink: "#1b2550", items: [
+          { code: "ECE 494", when: "Spring 2026", title: "Deep Learning for Computer Vision", made: ["DiT + DDPM", "Fourier"],
+            text: "How neural networks learn to see, from linear classifiers to object detectors, image generators and vision-language models.",
+            points: ["Convolutional networks, backpropagation and training in PyTorch", "Object detection and dense labeling", "Diffusion models, transformers and vision-language models"] },
+          { code: "CS 441", when: "Spring 2025", title: "Applied Machine Learning",
+            text: "Choosing, training and testing machine learning methods on real data such as images, text, audio and sensor readings.",
+            points: ["Regression, classification and clustering", "Decision forests, boosting, support vector machines and neural networks", "Cross-validation and model selection"] },
+          { code: "ECE 364", when: "Fall 2025", title: "Programming Methods for Machine Learning",
+            text: "Writing machine learning in code with automatic differentiation, using tools like PyTorch.",
+            points: ["Linear and logistic regression, k-means and deep networks", "How automatic differentiation computes gradients", "Custom extensions for cases the standard tools don't cover"] }
+        ] },
+        { title: "Signals and math", color: "#f2be2c", pen: "#c98a00", ink: "#1b2550", items: [
+          { code: "ECE 310", when: "Fall 2024", title: "Digital Signal Processing",
+            text: "What happens to a signal once it is sampled, and how to analyze and filter it on a computer.",
+            points: ["Discrete-time systems, convolution and the z-transform", "The discrete Fourier transform, the FFT and spectral analysis", "Digital filter design, and conversion between analog and digital"] },
+          { code: "ECE 313", when: "Spring 2024", title: "Probability with Engineering Applications",
+            text: "Reasoning under uncertainty: how reliable a system is, and what to decide from noisy data.",
+            points: ["Random variables, joint distributions and limit theorems", "Bayes' rule, hypothesis testing and parameter estimation", "Reliability of circuits and systems"] },
+          { code: "MATH 257", when: "Fall 2023", title: "Linear Algebra with Computational Applications",
+            text: "Linear algebra learned together with code, on problems from science, engineering and data.",
+            points: ["Vector spaces, linear transformations and orthogonality", "Eigenvalues and linear dynamical systems", "Linear regression and the singular value decomposition"] },
+          { code: "CS 357", when: "Fall 2025", title: "Numerical Methods I",
+            text: "How computers solve math problems approximately, and how far off the answer can be.",
+            points: ["Floating-point arithmetic", "Systems of linear equations and nonlinear equations", "Approximating functions, integrals and differential equations"] }
+        ] },
+        { title: "Systems and software", color: "#2f74c4", items: [
+          { code: "ECE 385", when: "Spring 2024", title: "Digital Systems Laboratory", made: ["FPGA Game"],
+            text: "Designing digital hardware, from logic gates up to a processor on an FPGA.",
+            points: ["Combinational and sequential logic in SystemVerilog", "State machines, timing analysis and clock domains", "Microprocessor and system-on-chip design"] },
+          { code: "ECE 391", when: "Fall 2024", title: "Computer Systems Engineering", made: ["RISC-V OS"],
+            text: "What the system software does between programs and hardware.",
+            points: ["Interrupts, device drivers and synchronization", "Multitasking and virtual memory", "A term project: building an operating system"] },
+          { code: "ECE 374", when: "Spring 2025", title: "Algorithms and Models of Computation",
+            text: "How to design algorithms, and how to tell when a problem has no good one, or none at all.",
+            points: ["Recursion, dynamic programming, greedy and graph algorithms", "Automata and formal languages", "Undecidability and NP-completeness", "I later helped teach this course, also listed as CS 374"] },
+          { code: "CS 225", when: "Spring 2024", title: "Data Structures",
+            text: "The structures programs use to store and search data, and what each one costs.",
+            points: ["Lists, stacks, queues and trees", "Searching graphs and trees", "Analyzing how running time grows"] },
+          { code: "CS 411", when: "Fall 2025", title: "Database Systems", made: ["EduConnect"],
+            text: "How databases are modeled, queried and kept consistent.",
+            points: ["Entity-relationship and relational models, and normal forms", "Query languages and how queries are optimized", "Concurrency control, security and integrity"] },
+          { code: "CS 415", when: "Spring 2025", title: "Game Development",
+            text: "Making a game in a team, and learning what goes on inside the engine.",
+            points: ["Geometric modeling, shaders and real-time rendering", "Game physics and AI", "Working in a modern game engine"] }
+        ] }
       ]
     },
     {
@@ -38,8 +80,22 @@ window.PROFILE = {
       when: "Aug 2026 – expected May 2028",
       text: "M.S. student in Computational Science and Engineering, Harvard SEAS.",
       points: ["Focused on AI perception, 3D reconstruction and geometric learning"],
-      coursesTitle: "Courses so far",
-      courses: [["", [["Stochastic Methods in Artificial Intelligence", "APMTH 207"], ["Computer Graphics", "COMPSCI 1750"], ["Advanced Practical Data Science", "APCOMP 215"], ["Build at the Speed of Thought", "COMPSCI 1066"]]]]
+      folders: [
+        { title: "Harvard, Fall\u00a02026", color: "#c23a4b", items: [
+          { code: "APMTH 207", when: "Fall 2026", title: "Stochastic Methods in Artificial Intelligence",
+            text: "Modeling and inference under uncertainty: simulate, optimize, and work out how sure the answer is.",
+            points: ["Monte Carlo sampling, from Metropolis-Hastings to Hamiltonian Monte Carlo", "Bayesian inference, variational methods and diffusion models", "Evolution strategies, stochastic gradient descent and reinforcement learning"] },
+          { code: "COMPSCI 1750", when: "Fall 2026", title: "Computer Graphics",
+            text: "The math and shader code that turn a 3D scene into a picture, in OpenGL.",
+            points: ["Coordinate systems, quaternions and camera projection", "Rasterization, materials and texture mapping", "Keyframe animation, splines and color theory"] },
+          { code: "APCOMP 215", when: "Fall 2026", title: "Advanced Practical Data Science",
+            text: "Taking an AI model out of the notebook and running it as a service people can use.",
+            points: ["Containers, cloud deployment and Kubernetes", "Data pipelines, training workflows and monitoring", "Retrieval-augmented generation, agents and fine-tuning"] },
+          { code: "COMPSCI 1066", when: "Fall 2026", title: "Build at the Speed of Thought",
+            text: "Building software together with AI, and still understanding and testing what it wrote.",
+            points: ["Directing an AI and checking its work", "Testing and version control", "Comparing AI models"] }
+        ] }
+      ]
     }
   ],
 
@@ -117,6 +173,35 @@ window.PROFILE = {
     { poster: "endfield", title: "Arknights: Endfield", line: "Over the frontier, / into the front", text: "Exploration, squad combat and building automated factories. By Hypergryph." },
     { poster: "zenless", title: "Zenless Zone Zero", line: "Welcome to / New Eridu", text: "Stylish action combat in the city of New Eridu. By HoYoverse." },
     { poster: "rail", title: "Honkai: Star Rail", line: "May this journey / lead us starward", text: "A turn-based space adventure aboard the Astral Express. By HoYoverse." }
+  ],
+
+  /* The arcade inside the computer (lab/games.js). from: where the idea comes from, [zone, index] */
+  arcade: [
+    {
+      id: "field", title: "Hidden Charges", from: ["lab", 0],
+      text: "The left side maps the electric potential around charges you can't see. Drag the charges on the right until your map looks the same.",
+      points: ["Red is a positive charge, blue is a negative one", "In my research the question is which 3D shape made a measured field. Here it is only which charges"]
+    },
+    {
+      id: "scan", title: "Dark Scan", from: ["lab", 1],
+      text: "You are a robot in a dark maze, and a LiDAR is all you can see with. Find the yellow exit.",
+      points: ["Every scan leaves a point cloud behind. Near points are red, far ones are blue", "The fewer scans, the better"]
+    },
+    {
+      id: "ports", title: "Left or Right", from: ["lab", 3],
+      text: "You are the mouse. One side gives water more often, and now and then the better side switches without warning.",
+      points: ["40 turns. At the end you see where the better side was", "You are compared with a simple learning rule written for this game. It is not the model from my research"]
+    },
+    {
+      id: "view", title: "Find the View", from: ["next", 0],
+      text: "From almost every direction these points look like noise. Turn them until a picture appears.",
+      points: ["Blue means far off, red means you are close", "Five pictures"]
+    },
+    {
+      id: "snake", title: "Snake",
+      text: "The classic. Eat, grow, and don't bite yourself.",
+      points: ["It speeds up as you grow"]
+    }
   ],
 
   /* Coffee table: published papers. The first one is printed on the cover */

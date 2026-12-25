@@ -11,7 +11,7 @@
   const cam = new T.PerspectiveCamera(30, 1, .05, 220), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 
   /* ---------- state ---------- */
-  const S = { mode: "orbit", back: "orbit", zone: null, idx: -1, hero: true, tour: null, scan: false, night: 1, nightTo: 1 };
+  const S = { mode: "orbit", back: "orbit", zone: null, idx: -1, dir: -1, hero: true, tour: null, scan: false, night: 1, nightTo: 1 };
   const orb = { th: PI / 4, ph: .98, zoom: 1, tth: PI / 4, tph: .98, tz: 1 }, me = { x: .3, z: 2.55, yaw: .1, pitch: -.06, goal: null };
   const now = { p: v3(16, 12, 16), l: v3(0, 1.4, 0), f: 30 }, from = { p: v3(), l: v3(), f: 30 }; let k = 1, dur = 1, off = { x: 0, y: 0 }, W = 1, H = 1, idle = 0, busy = false;
   const wide = () => W > 860, tan = f => Math.tan(f * PI / 360);
@@ -25,19 +25,23 @@
   function goal() {
     if (S.mode === "walk") { const p = v3(me.x, 1.72, me.z); return { p, l: p.clone().add(v3(-Math.sin(me.yaw) * Math.cos(me.pitch), Math.sin(me.pitch), -Math.cos(me.yaw) * Math.cos(me.pitch))), f: wide() ? 60 : 72, ox: 0, oy: 0 }; }
     if (S.mode === "focus") return frameTo(room.VIEW[S.zone](S.idx), 38);
-    if (S.mode === "inner") return S.idx >= 0 ? frameTo(inner.view(S.idx), 44) : inner.home();
+    if (S.mode === "inner") return S.dir >= 0 ? frameTo(inner.files.view(S.dir, S.idx), 44) : S.idx >= 0 ? frameTo(inner.view(S.idx), 44) : inner.home();
     const hero = S.hero, f = 30, fw = hero && wide() ? .6 : .95, fh = hero ? (wide() ? .76 : .52) : .74;
     const r = Math.max(7.2 / (tan(f) * cam.aspect * fw), 5.3 / (tan(f) * fh)) * orb.zoom, c = v3(0, 1.45, 0);
     return { p: v3(Math.sin(orb.th) * Math.sin(orb.ph), Math.cos(orb.ph), Math.cos(orb.th) * Math.sin(orb.ph)).multiplyScalar(r).add(c), l: c, f, ox: hero && wide() ? .185 : 0, oy: hero ? (wide() ? -.035 : .075) : -.04 };
   }
 
+  const playing = () => S.mode === "inner" && S.dir === U.ARC && S.idx >= 0;
+
   /* ---------- switching views ---------- */
   function sync() {
+    $("#tip").hidden = true; look = mx >= 0;                              // the view is about to change: look again once it has settled
     body.dataset.mode = S.mode; body.dataset.hero = S.hero ? 1 : 0; body.dataset.tour = S.tour ? 1 : 0;
     U.mark(S.zone && S.mode !== "orbit" ? S.zone : S.scan ? "scan" : S.mode === "orbit" ? "home" : "");
     $("#back").hidden = S.mode !== "inner"; $("#bWalk").setAttribute("aria-pressed", S.mode === "walk"); $("#joy").hidden = !(touch && S.mode === "walk");
-    const h = { walk: touch ? "Stick to move, drag to look, tap objects" : "WASD to move, drag to look, click the floor to walk, Esc to leave", inner: "You are inside the screen. Pick a chapter." }[S.mode];
+    const h = { walk: touch ? "Stick to move, drag to look, tap objects" : "WASD to move, drag to look, click the floor to walk, Esc to leave", inner: `${wide() ? "You are inside the screen. " : ""}Pick a chapter, a folder or a game.` }[S.mode];
     U.hint(U.cur || S.tour ? null : S.scan && S.mode === "orbit" ? "The room as a LiDAR sees it. Press Scan again to restore it." : h);
+    inner.files.games.show(playing() ? S.idx : -1);
     bench.show(S.mode === "focus" && S.zone === "fpga" ? S.idx : -1); arena.show(S.mode === "focus" && S.zone === "bots" && S.idx >= 0);
     bot.to(room.STOP[S.zone] || (S.mode === "walk" ? [1.55, .5] : null) || (S.scan && S.mode === "orbit" ? room.STOP.scan : room.STOP.home));
   }
@@ -46,6 +50,9 @@
     if (z === "home") return home();
     if (z === "scan") { if (S.tour) endTour(true); return scan(); }
     if (z === "exp") return S.mode === "inner" ? chapter(i) : enter(i);
+    if (z === "arcade") return S.mode === "inner" ? folder(U.ARC, i) : enter(-1, () => folder(U.ARC, i));
+    if (z === "dir") return i === S.dir && S.idx < 0 ? close() : folder(i);
+    if (z === "crs") return folder(S.dir, i);
     if (S.mode === "inner") return leave(() => open(z, i));
     if (S.tour) endTour(true); if (S.scan) scan(false);
     if (S.mode !== "focus") S.back = S.mode;
@@ -55,7 +62,7 @@
   function close() {
     if (busy) return;
     if (S.tour) return endTour();
-    if (S.mode === "inner") { if (S.idx >= 0) { S.idx = -1; U.closePanel(); sync(); return fly(.9); } return leave(); }
+    if (S.mode === "inner") { if (S.idx >= 0 || S.dir >= 0) { S.idx = S.dir = -1; U.closePanel(); sync(); return fly(.9); } return leave(); }
     if (S.mode === "focus") { S.mode = S.back; S.zone = null; S.idx = -1; U.closePanel(); sync(); return fly(1); }
     if (S.mode === "walk") { S.mode = "orbit"; sync(); fly(1.2); }
   }
@@ -67,15 +74,16 @@
 
   /* into and out of the screen */
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  async function enter(i = -1) {
+  async function enter(i = -1, then) {
     endTour(true); if (S.mode !== "focus") S.back = S.mode; U.closePanel(); S.mode = "focus"; S.zone = "exp"; S.idx = -1; S.hero = false; sync(); fly(.9); busy = true;
     await wait(still ? 0 : 820); $("#flash").classList.add("on"); await wait(still ? 0 : 320);
-    S.mode = "inner"; S.idx = -1; k = 1; busy = false; sync(); $("#flash").classList.remove("on"); if (i >= 0) chapter(i);
+    S.mode = "inner"; S.idx = S.dir = -1; k = 1; busy = false; sync(); $("#flash").classList.remove("on"); if (i >= 0) chapter(i); then?.();
   }
   async function leave(then) {
-    busy = true; $("#flash").classList.add("on"); await wait(still ? 0 : 320); U.closePanel(); S.mode = "focus"; S.zone = "exp"; S.idx = -1; k = 1; tick0(); S.mode = S.back === "inner" ? "orbit" : S.back; S.zone = null; busy = false; sync(); fly(1.1); $("#flash").classList.remove("on"); then?.();
+    busy = true; $("#flash").classList.add("on"); await wait(still ? 0 : 320); U.closePanel(); S.mode = "focus"; S.zone = "exp"; S.idx = S.dir = -1; k = 1; tick0(); S.mode = S.back === "inner" ? "orbit" : S.back; S.zone = null; busy = false; sync(); fly(1.1); $("#flash").classList.remove("on"); then?.();
   }
-  function chapter(i) { S.idx = i; S.zone = "exp"; if (i < 0) U.closePanel(); else U.panel("exp", i); sync(); fly(.9); }
+  function folder(d, i = -1) { S.dir = d; S.idx = i; S.zone = "exp"; Object.assign(Z.crs, { n: U.dirs[d].title, items: U.dirs[d].items, intro: U.dirs[d].intro || "Pick a sheet to see what the course covers." }); U.panel("crs", i); sync(); fly(i < 0 ? 1.1 : .8); }
+  function chapter(i) { S.dir = -1; S.idx = i; S.zone = "exp"; if (i < 0) U.closePanel(); else U.panel("exp", i); sync(); fly(.9); }
   function tick0() { const g = goal(); now.p.copy(g.p); now.l.copy(g.l); now.f = g.f; }
 
   /* scan */
@@ -93,7 +101,7 @@
 
   /* tour */
   const LINE = {
-    exp: "Start with the computer. My education lives inside the screen.", lab: "Four models for four research projects.", next: "This little arm picks its own viewpoint. That is the problem I want to work on next.", play: "And when the work is done: three games.", paper: "Coffee table reading: a published paper on hearing, tinnitus and the ageing brain.", work: "Each box is a project. The microscope belongs to Z Agent.", fpga: "This bench is switched on. Play the fighting game, step through a CPU, or boot an operating system.", bots: "Two copies of my senior design battlebot. They fight on their own, or you can drive one.",
+    exp: "Start with the computer. Inside the screen are my schools, my courses and a small arcade.", lab: "Four models for four research projects.", next: "This little arm picks its own viewpoint. That is the problem I want to work on next.", play: "And when the work is done: three games.", paper: "Coffee table reading: a published paper on hearing, tinnitus and the ageing brain.", work: "Each box is a project. The microscope belongs to Z Agent.", fpga: "This bench is switched on. Play the fighting game, step through a CPU, or boot an operating system.", bots: "Two copies of my senior design battlebot. They fight on their own, or you can drive one.",
     wall: "Real inputs and outputs, including a point-cloud map of a campus.", tool: "The drawer holds the tools I use most.", teach: "I helped teach two courses: algorithms, and C programming.", scan: "Last stop: the room through a LiDAR's eyes."
   };
   const ROUTE = [["The full tour", ["exp", "lab", "work", "fpga", "bots", "wall", "tool", "play", "paper", "next", "teach", "scan"]], ["Just the research", ["lab", "wall", "paper", "next", "scan"]], ["Get to know me", ["exp", "work", "fpga", "bots", "tool", "play", "teach"]]];
@@ -117,7 +125,7 @@
   function buildInner() {
     const sc = new T.Scene(); sc.fog = new T.Fog("#0a1230", 9, 34); const J = U.P.journey, L = room.rnd;
     const grid = new T.GridHelper(80, 80, "#3f6fd0", "#1c3268"); grid.position.y = -2.2; sc.add(grid);
-    const a = [], c = [], C = ["#7fd6ff", "#c7b3ff", "#ff9a80", "#ffffff"].map(x => new T.Color(x)); for (let i = 0; i < 1500; i++) { a.push((L() - .5) * 44, (L() - .4) * 22, -L() * 34 + 8); C[L() * 4 | 0].toArray(c, i * 3); }
+    const a = [], c = [], C = ["#7fd6ff", "#c7b3ff", "#ff9a80", "#ffffff"].map(x => new T.Color(x)); for (let i = 0; i < 1500; i++) { a.push((L() - .5) * 44, (L() - .4) * 22, -L() * 36); C[L() * 4 | 0].toArray(c, i * 3); }
     const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(a, 3)); g.setAttribute("color", new T.Float32BufferAttribute(c, 3)); const dust = new T.Points(g, new T.PointsMaterial({ size: .07, vertexColors: true, map: room.halo, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); dust.raycast = () => {}; sc.add(dust);
     const win = Array.from({ length: 9 }, (_, i) => { const x = room.cv(320, 220, (q, w, h) => { q.fillStyle = "#171a44"; q.fillRect(0, 0, w, h); q.fillStyle = "#2a2f70"; q.fillRect(0, 0, w, 26); for (let n = 0; n < 8; n++) { let X = 18 + (n % 3) * 16; for (let m = 0; m < 3; m++) { const l = 22 + L() * 60; q.fillStyle = ["#7fd6ff", "#c7b3ff", "#ff9a80", "#8ff0c0"][L() * 4 | 0]; q.fillRect(X, 44 + n * 21, l, 8); X += l + 8; } } }), m = new T.Mesh(new T.PlaneGeometry(2.6, 1.8), new T.MeshBasicMaterial({ map: x, transparent: true, opacity: .5 })); const s = i % 2 ? 1 : -1; m.position.set(s * (3 + L() * 8), -.6 + L() * 6, -5 - i * 1.7); m.rotation.y = -s * .35; m.raycast = () => {}; sc.add(m); return m; });
     const doors = J.map((it, i) => { const d = new T.Group(), draw = (q, w, h) => {
@@ -125,16 +133,19 @@
       if (i === 0) for (let r = 20; r < 700; r += 26) { q.beginPath(); q.arc(w * .82, h * .12, r, 0, 7); q.stroke(); } else for (let x = -10; x <= 10; x++) { q.beginPath(); q.moveTo(w / 2 + x * 26, h * .16); q.lineTo(w / 2 + x * 110, h * .7); q.stroke(); const y = h * .16 + Math.pow((x + 10) / 20, 2) * h * .54; q.beginPath(); q.moveTo(0, y); q.lineTo(w, y); q.stroke(); }
       q.restore(); q.fillStyle = "#fff8ee"; q.textAlign = "left"; q.textBaseline = "alphabetic"; let z = 190; do q.font = `${z -= 4}px ${room.DISP}`; while (q.measureText(it.short).width > w - 90); q.fillText(it.short, 44, h * .5); q.fillStyle = "#171433"; q.fillRect(0, h * .7, w, h * .3); q.fillStyle = "#fff8ee"; z = 46; do q.font = `700 ${z -= 2}px ${room.BODY}`; while (q.measureText(t(it.title)).width > w - 80); q.fillText(t(it.title), 44, h * .815); q.fillStyle = "#c9cdf2"; q.font = `400 32px ${room.BODY}`; q.fillText(t(it.when), 44, h * .915); };
       const x = room.cv(720, 640, draw); d.add(new T.Mesh(new T.PlaneGeometry(2.7, 2.4), new T.MeshBasicMaterial({ map: x, toneMapped: false, fog: false }))); const rim = new T.Mesh(new T.PlaneGeometry(2.84, 2.54), new T.MeshBasicMaterial({ color: "#aeb8ff", fog: false })); rim.position.z = -.02; d.add(rim); const ha = new T.Sprite(new T.SpriteMaterial({ map: room.halo, color: it.color, transparent: true, opacity: .5, depthWrite: false, blending: T.AdditiveBlending })); ha.scale.set(7, 6, 1); ha.position.z = -.4; ha.raycast = () => {}; d.add(ha); d.userData.hot = { zone: "exp", i, label: () => t(it.title) }; d.userData.tex = x; sc.add(d); return d; });
-    const n = J.length; let tall = false;
-    function lay() { tall = W / H < .85; grid.position.y = tall ? -3.6 : -2.2; doors.forEach((d, i) => { const u = i - (n - 1) / 2; if (tall) { d.position.set(u % 2 ? .18 : -.18, .9 - u * 2.75, 0); d.rotation.y = 0; } else { d.position.set(u * 3.25, .85, Math.abs(u) * .75); d.rotation.y = -u * .3; } }); }
-    return { sc, doors, lay, win, dust, tick(dt, tm) { if (still) return; dust.rotation.y = Math.sin(tm * .05) * .08; win.forEach((m, i) => m.position.y += Math.sin(tm * .6 + i) * dt * .06); doors.forEach((d, i) => d.children[0].position.y = d.children[1].position.y = Math.sin(tm * .9 + i * 1.3) * .035); },
-      home() { const f = 44, w = tall ? 3.3 : n * 3.25 + .3, h = tall ? n * 2.75 : 3.1, d = Math.max(w / 2 / (tan(f) * cam.aspect * .92), h / 2 / (tan(f) * .66)); return { p: v3(ptr.x * .5, .95 + ptr.y * .25, d + .7), l: v3(0, .8, 0), f, ox: 0, oy: -.02 }; },
-      view(i) { const d = doors[i]; return { c: d.position.clone(), n: v3(Math.sin(d.rotation.y), 0, Math.cos(d.rotation.y)), w: 3, h: 2.7 }; } };
+    const n = J.length, files = window.Folders(room, U); let tall = false, fade = 0; sc.add(files.root, new T.HemisphereLight("#e6edff", "#38437a", 1.7)); { const l = new T.DirectionalLight("#fff6ea", 2.3); l.position.set(3, 5, 7); sc.add(l); } doors.forEach(d => d.children.forEach(m => { m.material.transparent = true; m.userData.o = m.material.opacity; }));
+    function lay() { tall = W / H < .85; grid.position.y = tall ? -3.6 : -2.2; doors.forEach((d, i) => { const u = i - (n - 1) / 2; d.scale.setScalar(tall ? .78 : 1); if (tall) { d.position.set(0, 1.14 - u * 3.02, 0); d.rotation.y = 0; } else { d.position.set(u * 3.5, 1.3, Math.abs(u) * .75); d.rotation.y = -u * .3; } }); files.lay(tall, doors, tall ? 1.86 : 2.2); }
+    return { sc, doors, lay, win, dust, files, hits: () => playing() ? [] : S.dir >= 0 ? files.hits(S.dir) : [...doors, ...files.hits(-1)], redraw() { doors.forEach(d => d.userData.tex.redraw()); files.redraw(); },
+      tick(dt, tm) { files.tick(dt, tm, S.dir, S.idx); const to = S.dir >= 0 ? 1 : 0; if (fade !== to) { fade = still || Math.abs(to - fade) < .01 ? to : fade + (to - fade) * Math.min(1, dt * 6); doors.forEach(d => { d.visible = fade < 1; d.children.forEach(m => m.material.opacity = m.userData.o * (1 - fade)); }); } if (still) return; dust.rotation.y = Math.sin(tm * .05) * .08; win.forEach((m, i) => m.position.y += Math.sin(tm * .6 + i) * dt * .06); doors.forEach((d, i) => d.children[0].position.y = d.children[1].position.y = Math.sin(tm * .9 + i * 1.3) * .035); },
+      home() { const f = 44, w = tall ? 3.3 : n * 3.5 + .2, h = tall ? 5.95 : 3.7, d = Math.max(w / 2 / (tan(f) * cam.aspect * .92), h / 2 / (tan(f) * (tall ? .74 : .72))); return { p: v3(ptr.x * .5, .98 + ptr.y * .25, d + .7), l: v3(0, .84, 0), f, ox: 0, oy: tall ? -.07 : -.02 }; },
+      view(i) { const d = doors[i]; return { c: d.position.clone().add(v3(0, tall ? -.4 : -.47, 0)), n: v3(Math.sin(d.rotation.y), 0, Math.cos(d.rotation.y)), w: 3.2, h: tall ? 2.95 : 3.7 }; } };
   }
 
   /* ---------- pointer and keyboard ---------- */
-  const ptr = { x: 0, y: 0 }, ray = new T.Raycaster(), pts = new Map(), keys = {}; let moved = 0, pinch = 0, hover = null, look = true, mx = 0, my = 0;
-  function pick(x, y) { ray.setFromCamera(new T.Vector2(x / W * 2 - 1, 1 - y / H * 2), cam); const list = S.mode === "inner" ? inner.doors : scene.children; for (const h of ray.intersectObjects(list, true)) { if (h.object.isMesh && h.face && h.object.material.side === T.FrontSide && h.face.normal.clone().transformDirection(h.object.matrixWorld).dot(ray.ray.direction) > 0) continue; for (let o = h.object; o; o = o.parent) { if (o.userData.hot) return { hot: o.userData.hot, o, p: h.point }; if (o.userData.floor) return { floor: true, p: h.point }; } return null; } return null; }
+  const ptr = { x: 0, y: 0 }, ray = new T.Raycaster(), pts = new Map(), keys = {}; let moved = 0, pinch = 0, hover = null, look = false, mx = -1, my = -1;
+  function pick(x, y) { ray.setFromCamera(new T.Vector2(x / W * 2 - 1, 1 - y / H * 2), cam); const list = S.mode === "inner" ? inner.hits() : scene.children; for (const h of ray.intersectObjects(list, true)) { if (h.object.isMesh && h.face && h.object.material.side === T.FrontSide && h.face.normal.clone().transformDirection(h.object.matrixWorld).dot(ray.ray.direction) > 0) continue; for (let o = h.object; o; o = o.parent) { if (o.userData.hot) return { hot: o.userData.hot, o, p: h.point }; if (o.userData.floor) return { floor: true, p: h.point }; } return null; } return null; }
+  let gaming = false;                                                      // a finger or button is down on a game
+  function toGame(type, e) { if (!playing()) return gaming = false; if (type === "down") gaming = true; else if (!gaming) return false; ray.setFromCamera(new T.Vector2(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2), cam); const p = ray.ray.intersectPlane(inner.files.plane, v3()); if (p) inner.files.games.pointer(type, ...inner.files.toScreen(p)); if (type === "up") gaming = false; return true; }
   function tap(h) {
     if (!h) return; idle = 0;
     if (h.floor) { if (S.mode === "walk") me.goal = [h.p.x, h.p.z]; else if (S.mode === "orbit" && !S.hero && !S.tour) walk(h.p.x, h.p.z); return; }
@@ -147,15 +158,15 @@
     if (a.act === "music") return music();
   }
   let hintT; function flashHint(s) { U.hint(s); clearTimeout(hintT); hintT = setTimeout(sync, 2200); }
-  cvs.addEventListener("pointerdown", e => { cvs.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 1) moved = 0; pinch = 0; cvs.classList.add("grab"); });
+  cvs.addEventListener("pointerdown", e => { cvs.setPointerCapture(e.pointerId); toGame("down", e); pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 1) moved = 0; pinch = 0; cvs.classList.add("grab"); });
   cvs.addEventListener("pointermove", e => {
-    mx = e.clientX; my = e.clientY; ptr.x = mx / W * 2 - 1; ptr.y = 1 - my / H * 2; look = true; const q = pts.get(e.pointerId); if (!q) return; const dx = e.clientX - q[0], dy = e.clientY - q[1]; pts.set(e.pointerId, [e.clientX, e.clientY]); idle = 0;
+    mx = e.clientX; my = e.clientY; ptr.x = mx / W * 2 - 1; ptr.y = 1 - my / H * 2; look = true; const q = pts.get(e.pointerId); if (!q) return; if (toGame("move", e)) return; const dx = e.clientX - q[0], dy = e.clientY - q[1]; pts.set(e.pointerId, [e.clientX, e.clientY]); idle = 0;
     if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch && S.mode === "orbit") orb.tz = clamp(orb.tz * pinch / d, .32, 1.6); pinch = d; moved = 99; return; }
     moved += Math.abs(dx) + Math.abs(dy); if (moved < 6) return;
     if (S.mode === "orbit") { orb.tth -= dx * .006; orb.tph = clamp(orb.tph - dy * .005, .25, 1.5); } else if (S.mode === "walk") { me.yaw += dx * .0042; me.pitch = clamp(me.pitch + dy * .0036, -1.1, 1.1); }
   });
-  const up = e => { const was = pts.delete(e.pointerId); if (!pts.size) cvs.classList.remove("grab"); if (was && e.type === "pointerup" && moved < 6 && !pts.size) tap(pick(e.clientX, e.clientY)); if (e.pointerType !== "mouse") { hover = null; $("#tip").hidden = true; } };
-  cvs.addEventListener("pointerup", up); cvs.addEventListener("pointercancel", up); cvs.addEventListener("pointerleave", () => { $("#tip").hidden = true; hover = null; });
+  const up = e => { const was = pts.delete(e.pointerId); if (was && toGame("up", e)) { if (!pts.size) cvs.classList.remove("grab"); return; } if (!pts.size) cvs.classList.remove("grab"); if (was && e.type === "pointerup" && moved < 6 && !pts.size) tap(pick(e.clientX, e.clientY)); if (e.pointerType !== "mouse") { hover = null; $("#tip").hidden = true; } };
+  cvs.addEventListener("pointerup", up); cvs.addEventListener("pointercancel", up); cvs.addEventListener("pointerleave", () => { $("#tip").hidden = true; hover = null; look = false; mx = -1; });
   cvs.addEventListener("wheel", e => { e.preventDefault(); idle = 0; if (S.mode === "orbit") orb.tz = clamp(orb.tz * Math.exp(e.deltaY * .0011), .32, 1.6); }, { passive: false });
   const MOVE = { KeyW: 1, KeyA: 1, KeyS: 1, KeyD: 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1 };
   addEventListener("keydown", e => { if (!$("#text").hidden || U.cur || !MOVE[e.code]) return; keys[e.code] = true; if (S.mode === "walk") { e.preventDefault(); me.goal = null; } else if (S.mode === "orbit" && document.activeElement === cvs) { orb.tth += (e.code === "ArrowLeft" ? .15 : e.code === "ArrowRight" ? -.15 : 0); orb.tph = clamp(orb.tph + (e.code === "ArrowUp" ? -.1 : e.code === "ArrowDown" ? .1 : 0), .25, 1.5); } });
@@ -201,7 +212,7 @@
   }
 
   /* ---------- wiring ---------- */
-  Object.assign(U.on, { go: open, close, key: e => bench.key(e, true) || arena.key(e, true), extra: (z, i) => z === "fpga" ? bench.controls(i) : z === "bots" ? arena.controls() : null }); addEventListener("keyup", e => { bench.key(e, false); arena.key(e, false); });
+  Object.assign(U.on, { go: open, close, key: e => bench.key(e, true) || arena.key(e, true) || inner.files.games.key(e, true), extra: (z, i) => z === "fpga" ? bench.controls(i) : z === "bots" ? arena.controls() : z === "crs" && playing() ? inner.files.games.controls(i) : null }); addEventListener("keyup", e => { bench.key(e, false); arena.key(e, false); inner.files.games.key(e, false); });
   $("#enter").onclick = () => { S.hero = false; sync(); fly(1.3); }; $("#guide").onclick = menu; $("#back").onclick = () => leave(); $("#bWalk").onclick = () => walk(); $("#bMusic").onclick = music;
   $("#bTime").onclick = () => { S.nightTo = 1 - S.nightTo; document.documentElement.dataset.time = S.nightTo ? "night" : "day"; try { localStorage.setItem("studio-time", S.nightTo); } catch {} };
   try { if (localStorage.getItem("studio-time") === "0") { S.night = S.nightTo = 0; document.documentElement.dataset.time = "day"; } } catch {}
@@ -210,6 +221,6 @@
 
   const bar = v => $("#lBar").style.width = v + "%"; bar(35); let n = 0; room.loads.forEach(p => p.then(() => bar(35 + ++n / room.loads.length * 45)));
   const fonts = Promise.race([Promise.all([document.fonts.load(`80px "ZCOOL QingKe HuangYou"`, U.P.sign + "CS 374"), document.fonts.load(`700 40px "Sofia Sans"`, "Harvard")]).catch(() => {}), wait(3500)]);
-  Promise.all([Promise.race([Promise.all(room.loads), wait(6000)]), fonts]).then(() => { room.refont(); inner.doors.forEach(d => d.userData.tex.redraw()); bar(92); tick0(); sync(); renderer.compile(scene, cam); requestAnimationFrame(t0 => { last = t0; frame(t0); bar(100); $("#load").classList.add("off"); body.dataset.ready = 1; if (!still) { now.p.multiplyScalar(1.35); fly(1.8); } }); });
-  document.fonts.ready.then(() => { room.refont(); inner.doors.forEach(d => d.userData.tex.redraw()); });
+  Promise.all([Promise.race([Promise.all(room.loads), wait(6000)]), fonts]).then(() => { room.refont(); inner.redraw(); bar(92); tick0(); sync(); renderer.compile(scene, cam); requestAnimationFrame(t0 => { last = t0; frame(t0); bar(100); $("#load").classList.add("off"); body.dataset.ready = 1; if (!still) { now.p.multiplyScalar(1.35); fly(1.8); } }); });
+  document.fonts.ready.then(() => { room.refont(); inner.redraw(); });
 })();

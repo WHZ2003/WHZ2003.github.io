@@ -27,7 +27,9 @@ window.UI = (() => {
     tool: { n: "Skills", items: P.skills, spot: "Tool chest", intro: "The tools I reach for." },
     teach: { n: "Teaching", items: P.teaching, spot: "Whiteboard", intro: "Courses I helped teach at UIUC." },
     scan: { n: "Scan", spot: "LiDAR: scan the room" },
-    about: { n: "About", spot: "About me" }
+    about: { n: "About", spot: "About me" },
+    arcade: { n: "Arcade", items: P.arcade, note: "Five small games. Play them in the 3D version: Journey, then the console next to the folders." },
+    crs: { n: "Courses", items: [], intro: "Pick a sheet to see what the course covers." }
   };
   const S = {
     hi: n => `Hi, I'm ${n}`,
@@ -44,19 +46,28 @@ window.UI = (() => {
   function links(list) { return list?.length ? el("p", { className: "links" }, ...list.map(([k, u]) => el("a", { href: u, target: "_blank", rel: "noopener", textContent: `View on ${k}` }))) : null; }
   function contacts() { return P.contact.map(c => el("li", {}, el("b", { textContent: t(c.label) }), el("a", { href: c.href, target: c.href.startsWith("http") ? "_blank" : "", rel: "noopener", textContent: c.value }))); }
   function authors(it) { return it.authors ? el("p", { className: "who" }, ...it.authors.flatMap((a, i) => [i ? ", " : "", a === P.name ? el("b", { textContent: a }) : a])) : null; }
-  function courses(it) {
-    return it.courses ? el("div", { className: "crs" }, el("h4", { textContent: t(it.coursesTitle) }), ...it.courses.flatMap(([g, list]) => [g ? el("p", { textContent: g }) : null, el("ul", {}, ...list.map(([n, code]) => el("li", {}, el("span", { textContent: n }), " ", el("small", { textContent: code }))))])) : null;
+  const dirs = P.journey.flatMap((j, s) => (j.folders || []).map((f, n, of) => ({ ...f, s, n, of: of.length + (s === P.journey.length - 1 ? 1 : 0) })));   // every course folder, with its school
+  const last = dirs[dirs.length - 1], ARC = dirs.push({ title: "Arcade", color: "#f3e6d6", s: last.s, n: last.n + 1, of: last.of, items: P.arcade, arcade: true, intro: "Five small games I made for this site. Pick one." }) - 1;
+  const count = f => `${f.items.length} courses`;
+  function folders(it) {
+    return it.folders ? el("div", { className: "crs" }, el("h4", { textContent: "Course folders" }), el("ul", { className: "list" }, ...it.folders.map(f => el("li", {}, el("button", { onclick: () => on.go("dir", dirs.findIndex(d => d.title === f.title)) }, el("span", { textContent: t(f.title) }), el("small", { textContent: count(f) })))))) : null;
+  }
+  function made(it) { return it.made ? el("div", { className: "made" }, el("p", { textContent: "What I made in it" }), ...it.made.map(s => { const i = P.projects.findIndex(p => p.spine === s); return el("button", { className: "btn", textContent: t(P.projects[i].title), onclick: () => on.go("work", i) }); })) : null; }
+  const arcade = label => el("button", { className: "btn", textContent: label, onclick: () => on.go("arcade") });
+  function from(it) { if (!it.from) return null; const [z, i] = it.from; return el("div", { className: "made" }, el("p", { textContent: "Where the idea comes from" }), el("button", { className: "btn", textContent: t(Z[z].items[i].title), onclick: () => on.go(z, i) })); }
+  function syllabus(it) {
+    return (it.folders || []).map(f => el("div", { className: "crs" }, el("h4", { textContent: `Courses: ${t(f.title)}` }), el("ul", {}, ...f.items.map(c => el("li", {}, el("b", { textContent: t(c.title) }), " ", el("small", { textContent: `${c.code}, ${c.when}` }), el("p", { textContent: t(c.text) }))))));
   }
   const line = it => `“${t(it.line).replace(" / ", " ")}”`;
   function detail(it) {
     const f = [];
     if (it.photo) f.push(el("figure", {}, el("img", { src: it.photo, alt: t(it.caption) || t(it.title) }), it.caption ? el("figcaption", { textContent: t(it.caption) }) : null));
     f.push(el("h3", { textContent: t(it.title) }));
-    if (it.when) f.push(el("p", { className: "when", textContent: t(it.when) }));
+    if (it.when) f.push(el("p", { className: "when", textContent: it.code ? `${it.code}, ${t(it.when)}` : t(it.when) }));
     if (it.line) f.push(el("p", { className: "line", textContent: line(it) }));
     f.push(authors(it), el("p", { className: "txt", textContent: t(it.text) }));
     if (it.points) f.push(el("ul", { className: "pts" }, ...it.points.map(p => el("li", { textContent: t(p) }))));
-    f.push(courses(it), links(it.links));
+    f.push(made(it), from(it), folders(it), it.folders ? el("div", { className: "made" }, el("p", { textContent: "Also in this computer" }), arcade("Arcade: five small games")) : null, links(it.links));
     return f.filter(Boolean);
   }
   function panel(z, i) {
@@ -65,7 +76,7 @@ window.UI = (() => {
     $("#panel").hidden = false; body.dataset.panel = 1;
     $("#pName").textContent = t(Z[z].n);
     if (z === "about") b.replaceChildren(el("figure", { className: "me" }, el("img", { src: P.portrait, alt: `Photo of ${P.name}` })), el("h3", { textContent: P.name }), el("p", { className: "txt", textContent: t(P.about) }), el("ul", { className: "contact" }, ...contacts()));
-    else if (i < 0) b.replaceChildren(el("p", { textContent: t(Z[z].intro) }), el("ul", { className: "list" }, ...items.map((it, k) => el("li", {}, el("button", { onclick: () => on.go(z, k), className: it.line ? "tall" : "" }, el("span", { textContent: t(it.title) }), it.when ? el("small", { textContent: t(it.when) }) : it.line ? el("small", { textContent: line(it) }) : null)))));
+    else if (i < 0) b.replaceChildren(el("p", { textContent: t(Z[z].intro) }), el("ul", { className: "list" }, ...items.map((it, k) => el("li", {}, el("button", { onclick: () => on.go(z, k), className: it.line ? "tall" : "" }, el("span", { textContent: t(it.title) }), it.code || it.when ? el("small", { textContent: it.code || t(it.when) }) : it.line ? el("small", { textContent: line(it) }) : null)))), ...(z === "play" ? [el("div", { className: "made" }, el("p", { textContent: "And five small ones I made for this site" }), arcade("Open the arcade"))] : []));
     else { const c = on.extra?.(z, i), d = detail(items[i]); if (c) { $("#pName").textContent = t(items[i].title); d.splice(0, 1, c); } b.replaceChildren(...d); }
     b.scrollTop = 0;
     const many = i >= 0 && items.length > 1;
@@ -76,13 +87,13 @@ window.UI = (() => {
   function closePanel() { cur = null; $("#panel").hidden = true; body.dataset.panel = 0; }
 
   function textPage() {
-    const sec = z => el("section", {}, el("h2", { textContent: t(Z[z].n) }), ...Z[z].items.map(it => el("div", {},
+    const sec = z => el("section", {}, el("h2", { textContent: t(Z[z].n) }), Z[z].note ? el("p", { textContent: Z[z].note }) : null, ...Z[z].items.map(it => el("div", {},
       el("h3", {}, t(it.title), it.when ? el("small", { textContent: t(it.when) }) : null), it.line ? el("p", { textContent: line(it) }) : null, authors(it), el("p", { textContent: t(it.text) }),
-      it.points ? el("ul", {}, ...it.points.map(p => el("li", { textContent: t(p) }))) : null, courses(it), links(it.links))));
+      it.points ? el("ul", {}, ...it.points.map(p => el("li", { textContent: t(p) }))) : null, ...syllabus(it), links(it.links))));
     $("#text").replaceChildren(el("article", {},
       el("div", { className: "top" }, el("h1", { textContent: P.name }), body.dataset.no3d ? null : el("button", { className: "btn main", textContent: t(S.to3d), onclick: () => showText(false) })),
       body.dataset.no3d ? el("p", { textContent: t(S.no3d) }) : null,
-      el("p", { textContent: t(P.about) }), el("ul", { className: "contact" }, ...contacts()), ...["exp", "lab", "next", "paper", "work", "fpga", "bots", "tool", "teach", "play"].map(sec)));
+      el("p", { textContent: t(P.about) }), el("ul", { className: "contact" }, ...contacts()), ...["exp", "lab", "next", "paper", "work", "fpga", "bots", "tool", "teach", "play", "arcade"].map(sec)));
   }
   function showText(v) { $("#text").hidden = !v; if (v) { textPage(); $("#text").querySelector("button,a")?.focus({ preventScroll: true }); $("#text").scrollTop = 0; } else $("#bText").focus({ preventScroll: true }); }
   function no3d() { body.dataset.no3d = 1; $("#load").classList.add("off"); showText(true); }
@@ -118,5 +129,5 @@ window.UI = (() => {
     if (cur && e.key === "ArrowLeft") step(-1);
   });
   paint(); more();
-  return { P, Z, $, t, el, on, panel, closePanel, no3d, mark, hint, get cur() { return cur; } };
+  return { P, Z, dirs, ARC, $, t, el, on, panel, closePanel, no3d, mark, hint, get cur() { return cur; } };
 })();

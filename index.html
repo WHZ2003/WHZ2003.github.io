@@ -93,11 +93,12 @@ nav button[aria-current=true]{background:var(--accent);color:var(--on)}
 #panel .txt{margin:0 0 14px;color:var(--ink)!important;white-space:pre-line}
 #panel .pts{margin:0 0 16px;padding-left:1.2em}
 #panel .pts li{padding:3px 0}
-.crs{margin:18px 0 16px}.crs h4{font:400 21px/1.2 var(--display);margin:0 0 4px}
-#panel .crs p,#text .crs p{margin:12px 0 2px;font-size:15px;color:var(--soft)}
-#panel .crs ul,#text .crs ul{list-style:none;margin:0;padding:0}
-.crs li{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:6px 0;border-top:1px solid var(--line)}
-.crs small{flex:none;font-size:14px;color:var(--soft)}
+.crs{margin:18px 0 16px}.crs h4{font:400 21px/1.2 var(--display);margin:0 0 6px}
+#text .crs ul{list-style:none;margin:0;padding:0}
+#text .crs li{padding:8px 0;border-top:1px solid var(--line)}#text .crs li p{margin:2px 0 0;color:var(--soft)}
+.crs small{font-size:14px;color:var(--soft);margin-left:6px}
+.made{margin:0 0 16px}.made p{margin:0 0 8px;font-size:15px;color:var(--soft)}
+.made .btn{display:block;background:var(--panel2);width:100%;text-align:left;margin:0 0 8px}
 /* controls for the FPGA bench */
 .ctl{display:grid;gap:12px;margin:0 0 18px}
 .ctl .row{display:flex;flex-wrap:wrap;gap:8px}
@@ -121,6 +122,8 @@ nav button[aria-current=true]{background:var(--accent);color:var(--on)}
 .ctl .sws button[aria-checked=true]::after{bottom:23px;background:var(--accent)}
 .pads{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .pads.drive .p-lift{grid-row:span 2;height:auto}.pads.drive .p-down{grid-column:2}
+.pads.arc .pad{height:56px}.pads.arc .p5,.pads.arc .pad:nth-child(5){grid-column:1/-1}
+.pads.arc .pad:only-child,.pads.arc:not(:has(.pad:nth-child(3))) .pad{grid-column:span 2}
 .ctl .say{margin:0;min-height:1.5em;font-weight:500}
 .ctl .pad{height:64px;padding:0;display:grid;place-items:center;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .ctl .pad.on{background:var(--accent);color:var(--on)}
@@ -230,6 +233,9 @@ nav button[aria-current=true]{background:var(--accent);color:var(--on)}
 <script src="lab/botcad.js"></script>
 <script src="lab/duel.js"></script>
 <script src="lab/arena.js"></script>
+<script src="lab/console.js"></script>
+<script src="lab/courses.js"></script>
+<script src="lab/games.js"></script>
 <script src="room.js"></script>
 <script src="studio.js"></script>
 </body>
