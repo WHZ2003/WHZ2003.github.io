@@ -427,7 +427,7 @@ window.buildRoom = function (renderer, UI) {
   };
   const STOP = { home: [.75, .95], exp: [1.35, -2.1], about: [1.35, -2.1], lab: [-2.7, -.95], work: [.9, -1.6], fpga: [1.35, 1.4], bots: [1.5, -2.95], paper: [-.95, 2.1], play: [-2.95, 1.6], next: [-1.9, 1.9], wall: [1.4, -2.2], tool: [-2.55, -.75], teach: [2.15, 2.15], scan: [1.75, 2.5] };
   /* First-person obstacles [x0,x1,z0,z1] */
-  const BLOCK = [[-2.05, 1.45, -R, -3.1], [2.25, R, -R, -3.9], [-R, -3.85, -.55, 1.65], [-R, -3.6, -3.2, -1.2], [-R, -3.9, 1.75, 4.45], [-2.65, -1.45, 2.65, 3.85], [-.85, .15, 2.65, 3.65], [2.7, 4.35, .55, 2.05], [2.6, 3.3, 2.4, 3.1], [.95, 1.7, 3.45, 4.5], [1.4, 2.25, 3.1, 4.2], [1.9, 2.6, 2.95, 3.8], [.45, 1.25, -3.15, -2.35], [-R, -2.85, -R, -3.35], [1.5, 2.36, -R, -3.65], [2.1, 4.5, -3.5, -.85]];
+  const BLOCK = [[-2.05, 1.45, -R, -3.1], [2.25, R, -R, -3.9], [-R, -3.85, -.55, 1.65], [-R, -3.6, -3.2, -1.2], [-R, -3.9, 1.75, 4.45], [-2.65, -1.45, 2.65, 3.85], [-.85, .15, 2.65, 3.65], [2.7, 4.35, .55, 2.05], [2.6, 3.3, 2.4, 3.1], [.95, 1.7, 3.45, 4.5], [1.4, 2.25, 3.1, 4.2], [1.9, 2.6, 2.95, 3.8], [.45, 1.25, -3.15, -2.35], [-R, -2.85, -R, -3.35], [1.5, 2.36, -R, -3.65], [2.1, 4.5, -3.5, -.85], [2.6, R, 2.3, R]];
 
   return {
     T, R, H, scene, hots, floor, cut, screen, drawer, books, exhibits, frames, tools, signal, bench: { game: gameTex, text: textTex, io: ioTex, screen: tube, switches, swz: .13, mouse: mice, mx: .06, mz: .24, press(i, d) { if (i >= 0) capAt(i, d ? .008 : 0); } }, bot: { g: bot, bob, head, eyes, arms }, pit: { floor: cage, bots: battlers, board: tally }, stars, shades: shadeMat, halos, ring, VIEW, STOP, BLOCK, CITY, lidarAt, loads, eye, setNight, puff, buildCloud, get cloud() { return cloud; }, cv, field, DISP, BODY, halo, rnd,

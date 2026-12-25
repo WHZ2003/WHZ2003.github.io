@@ -94,7 +94,7 @@
   }
   function walk(x, z) {
     if (S.mode === "walk") return close();
-    const go = () => { endTour(true); U.closePanel(); Object.assign(S, { mode: "walk", back: "walk", zone: null, idx: -1, hero: false }); if (x != null && free(x, z)) { me.x = x; me.z = z; me.yaw = Math.atan2(x - 0, z + 1); } else { me.x = .3; me.z = 2.55; me.yaw = .1; } me.pitch = -.06; me.goal = null; sync(); fly(1.4); };
+    const go = () => { endTour(true); U.closePanel(); Object.assign(S, { mode: "walk", back: "walk", zone: null, idx: -1, hero: false }); if (x != null && free(x, z)) { me.x = x; me.z = z; me.yaw = Math.atan2(x - 0, z + 1); } else { me.x = .75; me.z = 2.5; me.yaw = .1; } me.pitch = -.06; me.goal = null; sync(); fly(1.4); };
     S.mode === "inner" ? leave(go) : go();
   }
   const free = (x, z) => Math.abs(x) < R - .3 && Math.abs(z) < R - .3 && !room.BLOCK.some(([a, b, c, d]) => x > a - .28 && x < b + .28 && z > c - .28 && z < d + .28);
