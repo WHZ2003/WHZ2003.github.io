@@ -47,7 +47,7 @@ window.Bench = (room, U) => {
   }
   const flip = i => { cpu.sw ^= 1 << i; dirty = true; };
   function drawCPU(g) {
-    const BG = "#14112e", BOX = "#231d4a", LINE = "#4d4487", INK = "#fff1e0", SOFT = "#bcaedb", DRIVE = "#ff8560", LOAD = "#4fd1c0", READ = "#ffd98a";
+    const BG = "#0e1734", BOX = "#1a2750", LINE = "#3f5a98", INK = "#fff1e0", SOFT = "#a9bbe0", DRIVE = "#ff7a5e", LOAD = "#4fd1c0", READ = "#ffd98a";
     g.setTransform(2, 0, 0, 2, 0, 0); g.fillStyle = BG; g.fillRect(0, 0, 640, 480); g.textBaseline = "middle"; g.lineJoin = "round";
     const { c, a, b, alu, addr, dr, sr1, bus } = cpu.wires(), p = SLC3.PROGRAMS[prog];
     const txt = (s, x, y, z, col = INK, al = "left", f = MONO, w = "") => { g.font = `${w} ${z}px ${f}`; g.textAlign = al; g.fillStyle = col; g.fillText(s, x, y); };
@@ -59,7 +59,7 @@ window.Bench = (room, U) => {
       const x = 16 + i * 154; box(x, 54, 146, 64, out ? DRIVE : load ? LOAD : 0); txt(n, x + 10, 71, 17, SOFT); txt(hex(v), x + 73, 97, 27, INK, "center", MONO, "700"); if (load) txt(how, x + 138, 71, 13.5, LOAD, "right");
       if (out) tri(x + 40, 122, false, DRIVE); if (load && viaBus) tri(x + 106, 122, true, LOAD);
     });
-    const live = c.gate_pc || c.gate_mdr || c.gate_alu || c.gate_marmux; g.beginPath(); g.roundRect(16, 135, 608, 24, 6); g.fillStyle = live ? DRIVE : "#372e68"; g.fill(); txt(live ? `Bus  ${hex(bus)}` : "Bus", 320, 148, 17, live ? "#2a1230" : SOFT, "center", MONO, "700");
+    const live = c.gate_pc || c.gate_mdr || c.gate_alu || c.gate_marmux; g.beginPath(); g.roundRect(16, 135, 608, 24, 6); g.fillStyle = live ? DRIVE : "#2a3d74"; g.fill(); txt(live ? `Bus  ${hex(bus)}` : "Bus", 320, 148, 17, live ? "#2a1230" : SOFT, "center", MONO, "700");
     for (let i = 0; i < 8; i++) { const x = 16 + (i >> 2) * 116, y = 174 + (i & 3) * 38, wr = c.ld_reg && dr === i, rd = (c.gate_alu || c.addr1mux) && sr1 === i || c.gate_alu && (c.aluk || 0) < 2 && !c.sr2mux && (cpu.ir & 7) === i; box(x, y, 108, 32, wr ? LOAD : rd ? READ : 0); txt("R" + i, x + 9, y + 17, 16, SOFT); txt(hex(cpu.r[i]), x + 99, y + 17, 20, INK, "right", MONO, "700"); }
     const useA = c.gate_alu, useM = c.gate_marmux || c.pcmux === 2; box(252, 174, 146, 108, useA || c.gate_marmux ? DRIVE : useM ? LOAD : 0); txt(useM ? "Address adder" : "ALU", 262, 192, 16, SOFT);
     if (useA) { const o = c.aluk || 0; txt(o === 3 ? "pass" : o === 2 ? `not ${hex(a)}` : hex(a), 388, 214, 17, INK, "right"); if (o < 2) txt(`${o ? "and" : "+"} ${hex(b)}`, 388, 236, 17, INK, "right"); txt(hex(alu), 388, 263, 23, DRIVE, "right", MONO, "700"); }

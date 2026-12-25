@@ -3,32 +3,33 @@
 <head>
 <meta charset="utf-8">
 <title>Wenhao's 3D studio</title>
-<meta name="claude:search" content="A 3D personal website you can walk around: a miniature studio room with a research cabinet, bookshelf of projects, results wall, tool drawer, whiteboard and a guide robot. Drag to orbit, walk in first person, or press Scan to turn the whole room into a LiDAR point cloud. Day and night modes and a plain text version. Also: 3D portfolio, interactive resume, academic homepage.">
+<meta name="claude:search" content="A 3D personal website you can walk around: a room still being reconstructed, with research models, a rack of projects, results wall, tool chest, whiteboard and a guide robot. Drag to orbit, walk in first person, or press Scan to turn the whole room into a LiDAR point cloud. Day and night modes and a plain text version. Also: 3D portfolio, interactive resume, academic homepage.">
 <meta name="description" content="Wenhao Zhang, master's student in Computational Science and Engineering at Harvard SEAS. AI perception, 3D reconstruction and geometric learning, shown in a 3D studio you can walk around.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232b1c42'/%3E%3Cpath d='M16 6l9 5v10l-9 5-9-5V11z' fill='%23ff8560'/%3E%3Cpath d='M7 11l9 5 9-5M16 16v10' fill='none' stroke='%232b1c42' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23122352'/%3E%3Cpath d='M16 6l9 5v10l-9 5-9-5V11z' fill='%23ff6f57'/%3E%3Cpath d='M7 11l9 5 9-5M16 16v10' fill='none' stroke='%23122352' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;700&family=ZCOOL+QingKe+HuangYou&display=swap">
 <style>
 :root{
   color-scheme:dark;
-  --sky:#1d1433;--sky2:#4a2a5c;--ink:#fff1e0;--soft:#d9c4dc;
-  --panel:#2b1c42;--panel2:#3a2856;--line:#5b4478;--accent:#ff8560;--on:#2a1230;
+  /* night is the blue end of the electric-field scale, day the red end */
+  --sky:#0d1c47;--sky2:#2b62a6;--ink:#f8efe2;--soft:#c3d2ee;
+  --panel:#122352;--panel2:#1d3470;--line:#3d5a9c;--accent:#ff6f57;--on:#1a1020;
   --display:"ZCOOL QingKe HuangYou","Arial Narrow",sans-serif;
   --body:"Sofia Sans",system-ui,"Segoe UI",sans-serif;
 }
 :root[data-time=day]{
   color-scheme:light;
-  --sky:#8fcbd9;--sky2:#fbd9b8;--ink:#35204b;--soft:#5d4672;
-  --panel:#fff7ea;--panel2:#f6e3cd;--line:#dcc2ab;--accent:#d9482b;--on:#fff7ea;
+  --sky:#fbeede;--sky2:#f1b7a2;--ink:#1c2547;--soft:#4a5478;
+  --panel:#fffaf2;--panel2:#f0e5d8;--line:#d9c6b4;--accent:#1f5fae;--on:#fffaf2;
 }
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;overflow:hidden;background:linear-gradient(var(--sky),var(--sky2));color:var(--ink);font:16px/1.6 var(--body);-webkit-tap-highlight-color:transparent}
-body[data-mode=inner]{background:#0c0a24}
-body[data-mode=inner] header strong{color:#fff1e0}
-:root[data-scan="1"] body:not([data-mode=inner]){background:#0d0b22}
-:root[data-scan="1"] header strong{color:#fff1e0}
+body[data-mode=inner]{background:#0a1230}
+body[data-mode=inner] header strong{color:#f8efe2}
+:root[data-scan="1"] body:not([data-mode=inner]){background:#0a1230}
+:root[data-scan="1"] header strong{color:#f8efe2}
 canvas#stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;cursor:grab}
 canvas#stage.grab{cursor:grabbing}canvas#stage.hit{cursor:pointer}
 button,a{font:inherit;color:inherit}
@@ -92,6 +93,11 @@ nav button[aria-current=true]{background:var(--accent);color:var(--on)}
 #panel .txt{margin:0 0 14px;color:var(--ink)!important;white-space:pre-line}
 #panel .pts{margin:0 0 16px;padding-left:1.2em}
 #panel .pts li{padding:3px 0}
+.crs{margin:18px 0 16px}.crs h4{font:400 21px/1.2 var(--display);margin:0 0 4px}
+#panel .crs p,#text .crs p{margin:12px 0 2px;font-size:15px;color:var(--soft)}
+#panel .crs ul,#text .crs ul{list-style:none;margin:0;padding:0}
+.crs li{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:6px 0;border-top:1px solid var(--line)}
+.crs small{flex:none;font-size:14px;color:var(--soft)}
 /* controls for the FPGA bench */
 .ctl{display:grid;gap:12px;margin:0 0 18px}
 .ctl .row{display:flex;flex-wrap:wrap;gap:8px}
@@ -124,7 +130,7 @@ nav button[aria-current=true]{background:var(--accent);color:var(--on)}
 #panel .foot span{margin:0 auto;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
 
 /* robot, hints, joystick */
-#say{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);width:min(520px,calc(100vw - 32px));padding:16px 20px;border-radius:18px;background:var(--panel);z-index:4;box-shadow:0 18px 44px #12082455}
+#say{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);width:min(520px,calc(100vw - 32px));padding:16px 20px;border-radius:18px;background:var(--panel);z-index:4;box-shadow:0 18px 44px #060d2466}
 #say p{margin:0 0 12px;font-weight:500}
 #say div{display:flex;flex-wrap:wrap;gap:8px}
 #say button{min-height:44px;padding:0 16px;border-radius:11px;background:var(--panel2);font-weight:500}
@@ -136,7 +142,7 @@ nav button[aria-current=true]{background:var(--accent);color:var(--on)}
 #back{position:fixed;z-index:4;left:20px;top:72px}
 #joy{position:fixed;z-index:3;left:22px;bottom:104px;width:116px;height:116px;border-radius:50%;background:var(--panel);opacity:.86;touch-action:none}
 #joy i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:var(--accent)}
-#flash{position:fixed;inset:0;background:#0c0a24;opacity:0;pointer-events:none;z-index:6;transition:opacity .32s}
+#flash{position:fixed;inset:0;background:#0a1230;opacity:0;pointer-events:none;z-index:6;transition:opacity .32s}
 #flash.on{opacity:1}
 
 /* loading and text version */

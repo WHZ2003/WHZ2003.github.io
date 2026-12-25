@@ -16,7 +16,7 @@ window.PROFILE = {
     { label: "GitHub", value: "WHZ2003", href: "https://github.com/WHZ2003" }
   ],
 
-  /* Computer: the chapters inside the screen */
+  /* Computer: the chapters inside the screen. courses: [group name, [[course, code], ...]] */
   journey: [
     {
       title: "University of Illinois Urbana-Champaign", short: "UIUC", color: "#e8602c",
@@ -25,13 +25,21 @@ window.PROFILE = {
       points: [
         "Researched 3D reconstruction with Prof. Zhen Peng and decision modeling with Prof. Ivan Thomas Abraham",
         "Course assistant for CS 374 and ECE 220"
+      ],
+      coursesTitle: "Selected courses",
+      courses: [
+        ["Vision and learning", [["Deep Learning for Computer Vision", "ECE 494"], ["Applied Machine Learning", "CS 441"], ["Programming Methods for Machine Learning", "ECE 364"]]],
+        ["Signals and math", [["Digital Signal Processing", "ECE 310"], ["Probability with Engineering Applications", "ECE 313"], ["Linear Algebra with Computational Applications", "MATH 257"], ["Numerical Methods I", "CS 357"]]],
+        ["Systems and software", [["Digital Systems Laboratory", "ECE 385"], ["Computer Systems Engineering", "ECE 391"], ["Algorithms and Models of Computation", "ECE 374"], ["Data Structures", "CS 225"], ["Database Systems", "CS 411"], ["Game Development", "CS 415"]]]
       ]
     },
     {
       title: "Harvard University", short: "Harvard", color: "#c23a4b",
       when: "Aug 2026 – expected May 2028",
       text: "M.S. student in Computational Science and Engineering, Harvard SEAS.",
-      points: ["Focused on AI perception, 3D reconstruction and geometric learning"]
+      points: ["Focused on AI perception, 3D reconstruction and geometric learning"],
+      coursesTitle: "Courses so far",
+      courses: [["", [["Stochastic Methods in Artificial Intelligence", "APMTH 207"], ["Computer Graphics", "COMPSCI 1750"], ["Advanced Practical Data Science", "APCOMP 215"], ["Build at the Speed of Thought", "COMPSCI 1066"]]]]
     }
   ],
 
@@ -129,7 +137,8 @@ window.PROFILE = {
     }
   ],
 
-  /* Bookshelf: one book per project, spine is printed on it. microscope: true links the microscope on the shelf to that book */
+  /* Project rack: one box per project, spine is printed on it (its drawing is in room.js, MARK).
+     microscope: true links the microscope on the rack to that box */
   projects: [
     {
       spine: "Z Agent", color: "#5b6ee0", microscope: true,
@@ -262,7 +271,7 @@ window.PROFILE = {
     { title: "Object detection", text: "DETR predictions on VOC image 004426. Overlapping and extra boxes are kept as produced.", photo: "photos/cv-detr-prediction.png" }
   ],
 
-  /* Tool drawer: the first four groups sit in the drawer */
+  /* Tool chest: the first four groups sit in the drawer */
   skills: [
     { title: "Programming", text: "Python, C/C++, Julia, SystemVerilog, RISC-V assembly" },
     { title: "Deep learning", text: "PyTorch, diffusion models, Diffusion Transformers, vision-language models" },

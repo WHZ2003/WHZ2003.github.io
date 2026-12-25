@@ -25,7 +25,7 @@ window.Arena = (room, U) => {
   let shown = "";
   function board() {
     const sec = Math.ceil(m.clock), mid = m.state === "ready" ? "Ready" : m.state === "fight" ? String(sec) : m.champ != null ? `${NAME[m.champ]} wins` : m.last < 0 ? "Draw" : `${NAME[m.last]} scores`, key = m.score + mid; if (key === shown) return; shown = key;
-    A.board.redraw((g, w, h) => { g.fillStyle = "#17132e"; g.fillRect(0, 0, w, h); g.textAlign = "center"; g.textBaseline = "middle"; [["#ff8f45", 0], ["#38c4b6", 1]].forEach(([c, i]) => { const x = i ? w - 105 : 105; g.fillStyle = c; g.beginPath(); g.roundRect(x - 85, 24, 170, h - 48, 22); g.fill(); g.fillStyle = "#17132e"; g.font = `150px ${room.DISP}`; g.fillText(m.score[i], x, h / 2 + 8); });
+    A.board.redraw((g, w, h) => { g.fillStyle = "#10162c"; g.fillRect(0, 0, w, h); g.textAlign = "center"; g.textBaseline = "middle"; [["#ff8f45", 0], ["#38c4b6", 1]].forEach(([c, i]) => { const x = i ? w - 105 : 105; g.fillStyle = c; g.beginPath(); g.roundRect(x - 85, 24, 170, h - 48, 22); g.fill(); g.fillStyle = "#10162c"; g.font = `150px ${room.DISP}`; g.fillText(m.score[i], x, h / 2 + 8); });
       g.fillStyle = "#fff1e0"; let z = m.state === "fight" ? 120 : 76; do g.font = `${z -= 4}px ${room.DISP}`; while (g.measureText(mid).width > w - 440); g.fillText(mid, w / 2, h / 2 + 4); });
   }
 

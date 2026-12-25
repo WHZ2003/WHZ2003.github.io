@@ -27,7 +27,7 @@
     if (S.mode === "focus") return frameTo(room.VIEW[S.zone](S.idx), 38);
     if (S.mode === "inner") return S.idx >= 0 ? frameTo(inner.view(S.idx), 44) : inner.home();
     const hero = S.hero, f = 30, fw = hero && wide() ? .6 : .95, fh = hero ? (wide() ? .76 : .52) : .74;
-    const r = Math.max(6.9 / (tan(f) * cam.aspect * fw), 5.1 / (tan(f) * fh)) * orb.zoom, c = v3(0, 1.45, 0);
+    const r = Math.max(7.2 / (tan(f) * cam.aspect * fw), 5.3 / (tan(f) * fh)) * orb.zoom, c = v3(0, 1.45, 0);
     return { p: v3(Math.sin(orb.th) * Math.sin(orb.ph), Math.cos(orb.ph), Math.cos(orb.th) * Math.sin(orb.ph)).multiplyScalar(r).add(c), l: c, f, ox: hero && wide() ? .185 : 0, oy: hero ? (wide() ? -.035 : .075) : -.04 };
   }
 
@@ -93,7 +93,7 @@
 
   /* tour */
   const LINE = {
-    exp: "Start with the computer. My education lives inside the screen.", lab: "Four models for four research projects.", next: "This little arm picks its own viewpoint. That is the problem I want to work on next.", play: "And when the work is done: three games.", paper: "Coffee table reading: a published paper on hearing, tinnitus and the ageing brain.", work: "Each book is a project. The microscope belongs to Z Agent.", fpga: "This bench is switched on. Play the fighting game, step through a CPU, or boot an operating system.", bots: "Two copies of my senior design battlebot. They fight on their own, or you can drive one.",
+    exp: "Start with the computer. My education lives inside the screen.", lab: "Four models for four research projects.", next: "This little arm picks its own viewpoint. That is the problem I want to work on next.", play: "And when the work is done: three games.", paper: "Coffee table reading: a published paper on hearing, tinnitus and the ageing brain.", work: "Each box is a project. The microscope belongs to Z Agent.", fpga: "This bench is switched on. Play the fighting game, step through a CPU, or boot an operating system.", bots: "Two copies of my senior design battlebot. They fight on their own, or you can drive one.",
     wall: "Real inputs and outputs, including a point-cloud map of a campus.", tool: "The drawer holds the tools I use most.", teach: "I helped teach two courses: algorithms, and C programming.", scan: "Last stop: the room through a LiDAR's eyes."
   };
   const ROUTE = [["The full tour", ["exp", "lab", "work", "fpga", "bots", "wall", "tool", "play", "paper", "next", "teach", "scan"]], ["Just the research", ["lab", "wall", "paper", "next", "scan"]], ["Get to know me", ["exp", "work", "fpga", "bots", "tool", "play", "teach"]]];
@@ -115,8 +115,8 @@
 
   /* ---------- the space inside the screen ---------- */
   function buildInner() {
-    const sc = new T.Scene(); sc.fog = new T.Fog("#0c0a24", 9, 34); const J = U.P.journey, L = room.rnd;
-    const grid = new T.GridHelper(80, 80, "#4a55c8", "#262b70"); grid.position.y = -2.2; sc.add(grid);
+    const sc = new T.Scene(); sc.fog = new T.Fog("#0a1230", 9, 34); const J = U.P.journey, L = room.rnd;
+    const grid = new T.GridHelper(80, 80, "#3f6fd0", "#1c3268"); grid.position.y = -2.2; sc.add(grid);
     const a = [], c = [], C = ["#7fd6ff", "#c7b3ff", "#ff9a80", "#ffffff"].map(x => new T.Color(x)); for (let i = 0; i < 1500; i++) { a.push((L() - .5) * 44, (L() - .4) * 22, -L() * 34 + 8); C[L() * 4 | 0].toArray(c, i * 3); }
     const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(a, 3)); g.setAttribute("color", new T.Float32BufferAttribute(c, 3)); const dust = new T.Points(g, new T.PointsMaterial({ size: .07, vertexColors: true, map: room.halo, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); dust.raycast = () => {}; sc.add(dust);
     const win = Array.from({ length: 9 }, (_, i) => { const x = room.cv(320, 220, (q, w, h) => { q.fillStyle = "#171a44"; q.fillRect(0, 0, w, h); q.fillStyle = "#2a2f70"; q.fillRect(0, 0, w, 26); for (let n = 0; n < 8; n++) { let X = 18 + (n % 3) * 16; for (let m = 0; m < 3; m++) { const l = 22 + L() * 60; q.fillStyle = ["#7fd6ff", "#c7b3ff", "#ff9a80", "#8ff0c0"][L() * 4 | 0]; q.fillRect(X, 44 + n * 21, l, 8); X += l + 8; } } }), m = new T.Mesh(new T.PlaneGeometry(2.6, 1.8), new T.MeshBasicMaterial({ map: x, transparent: true, opacity: .5 })); const s = i % 2 ? 1 : -1; m.position.set(s * (3 + L() * 8), -.6 + L() * 6, -5 - i * 1.7); m.rotation.y = -s * .35; m.raycast = () => {}; sc.add(m); return m; });
@@ -172,9 +172,9 @@
   /* ---------- music: slow chords, synthesized live ---------- */
   let au = null; function music() {
     const on = !(au?.on); $("#bMusic").setAttribute("aria-pressed", on);
-    if (!au) { const A = new (window.AudioContext || window.webkitAudioContext)(), out = A.createGain(), lp = A.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1500; out.gain.value = 0; out.connect(lp).connect(A.destination); au = { A, out, n: 0, next: 0 }; const hz = m => 440 * 2 ** ((m - 69) / 12), CH = [[50, 57, 61, 64, 66], [47, 54, 57, 62, 66], [43, 50, 54, 59, 62], [45, 52, 55, 61, 64]]; const note = (m, at, len, g, type) => { const o = A.createOscillator(), e = A.createGain(); o.type = type; o.frequency.value = hz(m); o.detune.value = Math.random() * 8 - 4; e.gain.setValueAtTime(0, at); e.gain.linearRampToValueAtTime(g, at + (type === "sine" ? .02 : .6)); e.gain.exponentialRampToValueAtTime(.0004, at + len); o.connect(e).connect(out); o.start(at); o.stop(at + len + .1); };
+    if (!au) { const A = new (window.AudioContext || window.webkitAudioContext)(), out = A.createGain(), lp = A.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1500; out.gain.value = 0; const an = A.createAnalyser(); an.fftSize = 1024; const buf = new Uint8Array(512); out.connect(lp).connect(an).connect(A.destination); au = { A, out, n: 0, next: 0 }; room.signal.data = () => { an.getByteTimeDomainData(buf); return buf; }; const hz = m => 440 * 2 ** ((m - 69) / 12), CH = [[50, 57, 61, 64, 66], [47, 54, 57, 62, 66], [43, 50, 54, 59, 62], [45, 52, 55, 61, 64]]; const note = (m, at, len, g, type) => { const o = A.createOscillator(), e = A.createGain(); o.type = type; o.frequency.value = hz(m); o.detune.value = Math.random() * 8 - 4; e.gain.setValueAtTime(0, at); e.gain.linearRampToValueAtTime(g, at + (type === "sine" ? .02 : .6)); e.gain.exponentialRampToValueAtTime(.0004, at + len); o.connect(e).connect(out); o.start(at); o.stop(at + len + .1); };
       setInterval(() => { if (!au.on) return; if (au.next < A.currentTime) au.next = A.currentTime + .05; while (au.next < A.currentTime + 1.2) { const c = CH[(au.n >> 3) % 4]; if (au.n % 8 === 0) c.forEach(m => note(m, au.next, 4.6, .035, "triangle")); if (Math.random() < .62) note(c[1 + Math.random() * 4 | 0] + 12, au.next + (au.n % 2 ? .06 : 0), 1.5, .06, "sine"); au.next += .52; au.n++; } }, 300); }
-    au.on = on; au.A.resume(); au.out.gain.setTargetAtTime(on ? .8 : 0, au.A.currentTime, .4); flashHint(on ? "Record on" : "Record off");
+    au.on = room.signal.on = on; au.A.resume(); au.out.gain.setTargetAtTime(on ? .8 : 0, au.A.currentTime, .4); flashHint(on ? "Music on" : "Music off");
   }
 
   /* ---------- every frame ---------- */
@@ -195,7 +195,6 @@
     room.exhibits.forEach((x, i) => { const m = x.userData.model, s = S.zone === "lab" && S.idx === i; m.rotation.y = s ? m.rotation.y + dt * .6 : m.rotation.y * (1 - Math.min(1, dt * 4)); m.position.y += ((s ? .04 : 0) - m.position.y) * Math.min(1, dt * 5); });
     room.tools.forEach((x, i) => { const s = S.zone === "tool" && S.idx === i; x.position.y += ((s ? .06 : -.1) - x.position.y) * Math.min(1, dt * 6); x.rotation.y = s ? x.rotation.y + dt : 0; });
     room.frames.forEach((x, i) => { const s = S.zone === "wall" && S.idx === i ? 1.05 : 1; x.scale.setScalar(x.scale.x + (s - x.scale.x) * Math.min(1, dt * 6)); });
-    if (au?.on) room.disc.rotation.y -= dt * 3.4; room.arm.rotation.y += ((au?.on ? -.42 : .1) - room.arm.rotation.y) * Math.min(1, dt * 3);
     bot.tick(dt, tm); room.tick(still ? 0 : dt, tm); inner.tick(dt, tm); if (S.mode !== "inner") { bench.tick(dt, tm, touch ? null : ptr); arena.tick(dt); }
     if (look && !touch && !pts.size && k >= 1) { look = false; const h = pick(mx, my), a = h?.hot, tip = $("#tip"); hover = a; cvs.classList.toggle("hit", !!a); const s = a && document.elementFromPoint(mx, my) === cvs ? (a.label ? a.label() : t(Z[a.zone].spot)) : ""; tip.hidden = !s; if (s) { tip.textContent = s; tip.style.transform = `translate(${Math.min(mx + 16, W - tip.offsetWidth - 10)}px,${Math.min(my + 18, H - 44)}px)`; } }
     renderer.render(S.mode === "inner" ? inner.sc : scene, cam);

@@ -16,15 +16,15 @@ window.UI = (() => {
   const Z = {
     home: { n: "Overview" },
     exp: { n: "Journey", items: P.journey, spot: "Computer" },
-    lab: { n: "Research", items: P.research, spot: "Research cabinet", intro: "Each model in the cabinet is a research project. Pick one, or use the list." },
+    lab: { n: "Research", items: P.research, spot: "Research models", intro: "Each model in the cabinet is a research project. Pick one, or use the list." },
     next: { n: "Future", items: P.future, spot: "What I want to work on next", intro: "Where I want to go next." },
     play: { n: "Games", items: P.games, spot: "Games I play", intro: "What I play when the work is done." },
     paper: { n: "Paper", items: P.papers, spot: "Published paper" },
-    work: { n: "Projects", items: P.projects, spot: "Bookshelf", intro: "Every book on the middle shelf is a project. Pull one out." },
+    work: { n: "Projects", items: P.projects, spot: "Project rack", intro: "Every box on the rack is a project. Pull one out." },
     fpga: { n: "FPGA", items: P.bench, spot: "FPGA bench: play or look inside", intro: "The bench is switched on. Pick what runs on the screen." },
     bots: { n: "Battlebot", items: P.arena, spot: "Battlebot arena: drive one" },
     wall: { n: "Results", items: P.results, spot: "Results wall", intro: "Real inputs and outputs from the work." },
-    tool: { n: "Skills", items: P.skills, spot: "Tool drawer", intro: "The tools I reach for." },
+    tool: { n: "Skills", items: P.skills, spot: "Tool chest", intro: "The tools I reach for." },
     teach: { n: "Teaching", items: P.teaching, spot: "Whiteboard", intro: "Courses I helped teach at UIUC." },
     scan: { n: "Scan", spot: "LiDAR: scan the room" },
     about: { n: "About", spot: "About me" }
@@ -44,6 +44,9 @@ window.UI = (() => {
   function links(list) { return list?.length ? el("p", { className: "links" }, ...list.map(([k, u]) => el("a", { href: u, target: "_blank", rel: "noopener", textContent: `View on ${k}` }))) : null; }
   function contacts() { return P.contact.map(c => el("li", {}, el("b", { textContent: t(c.label) }), el("a", { href: c.href, target: c.href.startsWith("http") ? "_blank" : "", rel: "noopener", textContent: c.value }))); }
   function authors(it) { return it.authors ? el("p", { className: "who" }, ...it.authors.flatMap((a, i) => [i ? ", " : "", a === P.name ? el("b", { textContent: a }) : a])) : null; }
+  function courses(it) {
+    return it.courses ? el("div", { className: "crs" }, el("h4", { textContent: t(it.coursesTitle) }), ...it.courses.flatMap(([g, list]) => [g ? el("p", { textContent: g }) : null, el("ul", {}, ...list.map(([n, code]) => el("li", {}, el("span", { textContent: n }), " ", el("small", { textContent: code }))))])) : null;
+  }
   const line = it => `“${t(it.line).replace(" / ", " ")}”`;
   function detail(it) {
     const f = [];
@@ -53,7 +56,7 @@ window.UI = (() => {
     if (it.line) f.push(el("p", { className: "line", textContent: line(it) }));
     f.push(authors(it), el("p", { className: "txt", textContent: t(it.text) }));
     if (it.points) f.push(el("ul", { className: "pts" }, ...it.points.map(p => el("li", { textContent: t(p) }))));
-    f.push(links(it.links));
+    f.push(courses(it), links(it.links));
     return f.filter(Boolean);
   }
   function panel(z, i) {
@@ -75,7 +78,7 @@ window.UI = (() => {
   function textPage() {
     const sec = z => el("section", {}, el("h2", { textContent: t(Z[z].n) }), ...Z[z].items.map(it => el("div", {},
       el("h3", {}, t(it.title), it.when ? el("small", { textContent: t(it.when) }) : null), it.line ? el("p", { textContent: line(it) }) : null, authors(it), el("p", { textContent: t(it.text) }),
-      it.points ? el("ul", {}, ...it.points.map(p => el("li", { textContent: t(p) }))) : null, links(it.links))));
+      it.points ? el("ul", {}, ...it.points.map(p => el("li", { textContent: t(p) }))) : null, courses(it), links(it.links))));
     $("#text").replaceChildren(el("article", {},
       el("div", { className: "top" }, el("h1", { textContent: P.name }), body.dataset.no3d ? null : el("button", { className: "btn main", textContent: t(S.to3d), onclick: () => showText(false) })),
       body.dataset.no3d ? el("p", { textContent: t(S.no3d) }) : null,
