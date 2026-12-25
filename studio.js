@@ -92,8 +92,8 @@
 
   /* tour */
   const LINE = {
-    exp: "Start with the computer. My education lives inside the screen.", lab: "Four models for four research projects.", next: "This little arm picks its own viewpoint. That is the problem I want to work on next.", play: "And when the work is done: three games.", paper: "Coffee table reading: a published paper on hearing, tinnitus and the ageing brain.", work: "Each book is a project. The middle shelf pulls out.",
-    wall: "Real inputs and outputs, including a point-cloud map of a campus.", tool: "The drawer holds the tools I use most.", teach: "This whiteboard is from CS 374, the algorithms course.", scan: "Last stop: the room through a LiDAR's eyes."
+    exp: "Start with the computer. My education lives inside the screen.", lab: "Four models for four research projects.", next: "This little arm picks its own viewpoint. That is the problem I want to work on next.", play: "And when the work is done: three games.", paper: "Coffee table reading: a published paper on hearing, tinnitus and the ageing brain.", work: "Each book is a project. The microscope belongs to Z Agent.",
+    wall: "Real inputs and outputs, including a point-cloud map of a campus.", tool: "The drawer holds the tools I use most.", teach: "I helped teach two courses: algorithms, and C programming.", scan: "Last stop: the room through a LiDAR's eyes."
   };
   const ROUTE = [["The full tour", ["exp", "lab", "work", "wall", "tool", "play", "paper", "next", "teach", "scan"]], ["Just the research", ["lab", "wall", "paper", "next", "scan"]], ["Get to know me", ["exp", "work", "tool", "play", "teach"]]];
   const say = (msg, btns) => { const s = $("#say"); s.hidden = !msg; if (msg) s.replaceChildren(U.el("p", { textContent: t(msg) }), U.el("div", {}, ...btns.map(([l, f, m]) => U.el("button", { textContent: t(l), onclick: f, className: m ? "main" : "" })))); };

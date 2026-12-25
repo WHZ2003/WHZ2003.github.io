@@ -24,7 +24,7 @@ window.PROFILE = {
       text: "B.S. in Electrical and Computer Engineering, GPA 3.98 / 4.00.",
       points: [
         "Researched 3D reconstruction with Prof. Zhen Peng and decision modeling with Prof. Ivan Thomas Abraham",
-        "Course assistant for CS 374, Algorithms and Models of Computation"
+        "Course assistant for CS 374 and ECE 220"
       ]
     },
     {
@@ -129,10 +129,10 @@ window.PROFILE = {
     }
   ],
 
-  /* Bookshelf: one book per project, spine is printed on it */
+  /* Bookshelf: one book per project, spine is printed on it. microscope: true links the microscope on the shelf to that book */
   projects: [
     {
-      spine: "Z Agent", color: "#5b6ee0",
+      spine: "Z Agent", color: "#5b6ee0", microscope: true,
       title: "Z Agent", when: "Since Sep 2026",
       text: "An AI research agent for microscopy image analysis. Team project."
     },
@@ -219,6 +219,14 @@ window.PROFILE = {
       points: [
         "Led office hours on algorithm design, graph algorithms, dynamic programming, automata and complexity",
         "Wrote a structured learning guide for dynamic programming"
+      ]
+    },
+    {
+      title: "ECE 220: Computer Systems & Programming", when: "Jan 2024 – May 2026",
+      text: "Course assistant and grader at the University of Illinois Urbana-Champaign.",
+      points: [
+        "Held office hours and helped students debug C and low-level programs",
+        "Graded assignments and helped manage coursework"
       ]
     }
   ]

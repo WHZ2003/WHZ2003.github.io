@@ -22,7 +22,7 @@ window.UI = (() => {
     work: { n: "Projects", items: P.projects, spot: "Bookshelf", intro: "Every book on the middle shelf is a project. Pull one out." },
     wall: { n: "Results", items: P.results, spot: "Results wall", intro: "Real inputs and outputs from the work." },
     tool: { n: "Skills", items: P.skills, spot: "Tool drawer", intro: "The tools I reach for." },
-    teach: { n: "Teaching", items: P.teaching, spot: "Whiteboard" },
+    teach: { n: "Teaching", items: P.teaching, spot: "Whiteboard", intro: "Courses I helped teach at UIUC." },
     scan: { n: "Scan", spot: "LiDAR: scan the room" },
     about: { n: "About", spot: "About me" }
   };
