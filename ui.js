@@ -1,0 +1,112 @@
+/* Interface text, info panel and text version. The 3D part is in room.js and studio.js. */
+window.UI = (() => {
+  const P = window.PROFILE, $ = s => document.querySelector(s), body = document.body;
+  const t = v => v ?? "";
+  const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null)); return e; };
+
+  const ICON = {
+    home: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", exp: "M4 5h16v11H4zM9 20h6M12 16v4", lab: "M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 15h8",
+    work: "M5 4h4v16H5zM9 6h4v14H9zM14 7l4-1 3 13-4 1z", wall: "M4 5h16v14H4zM7 16l4-5 3 3 2-2 2 4", tool: "M4 6h16v5H4zM4 13h16v5H4zM10 8.5h4M10 15.5h4",
+    next: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6", play: "M7 7h10a5 5 0 0 1 5 5v2a3 3 0 0 1-5.5 1.7L15 14H9l-1.5 1.7A3 3 0 0 1 2 14v-2a5 5 0 0 1 5-5zM8 9v3M6.5 10.5h3M15.5 10.5h.01M17.5 11.5h.01",
+    paper: "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6", teach: "M4 5h16v11H4zM8 9h5M8 12h8M8 20l2-4M16 20l-2-4", scan: "M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M12 3a9 9 0 0 1 9 9M12 7a5 5 0 0 1 5 5M3 12a9 9 0 0 0 9 9M7 12a5 5 0 0 0 5 5"
+  };
+  const icon = k => { const d = el("div"); d.innerHTML = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`; return d.firstChild; };
+
+  const Z = {
+    home: { n: "Overview" },
+    exp: { n: "Journey", items: P.journey, spot: "Computer" },
+    lab: { n: "Research", items: P.research, spot: "Research cabinet", intro: "Each model in the cabinet is a research project. Pick one, or use the list." },
+    next: { n: "Future", items: P.future, spot: "What I want to work on next", intro: "Where I want to go next." },
+    play: { n: "Games", items: P.games, spot: "Games I play", intro: "What I play when the work is done." },
+    paper: { n: "Paper", items: P.papers, spot: "Published paper" },
+    work: { n: "Projects", items: P.projects, spot: "Bookshelf", intro: "Every book on the middle shelf is a project. Pull one out." },
+    wall: { n: "Results", items: P.results, spot: "Results wall", intro: "Real inputs and outputs from the work." },
+    tool: { n: "Skills", items: P.skills, spot: "Tool drawer", intro: "The tools I reach for." },
+    teach: { n: "Teaching", items: P.teaching, spot: "Whiteboard" },
+    scan: { n: "Scan", spot: "LiDAR: scan the room" },
+    about: { n: "About", spot: "About me" }
+  };
+  const S = {
+    hi: n => `Hi, I'm ${n}`,
+    enter: "Step inside", guide: "Take the robot tour", back: "Back to desk", all: "All",
+    text: "Text version", music: "Music", time: "Day or night", walk: "Walk around",
+    close: "Close", prev: "Previous", next: "Next", load: "Setting up the studio", wait: "Almost ready",
+    to3d: "Back to the 3D studio",
+    no3d: "The 3D view can't run on this device, so here is the text version.",
+    canvas: "3D studio. Drag to rotate, scroll to zoom, click objects for details. The navigation below and the text version hold the same content."
+  };
+  const on = {};            // callbacks, filled in by studio.js
+  let cur = null;           // what the panel shows: {z, i}
+
+  function links(list) { return list?.length ? el("p", { className: "links" }, ...list.map(([k, u]) => el("a", { href: u, target: "_blank", rel: "noopener", textContent: `View on ${k}` }))) : null; }
+  function contacts() { return P.contact.map(c => el("li", {}, el("b", { textContent: t(c.label) }), el("a", { href: c.href, target: c.href.startsWith("http") ? "_blank" : "", rel: "noopener", textContent: c.value }))); }
+  function authors(it) { return it.authors ? el("p", { className: "who" }, ...it.authors.flatMap((a, i) => [i ? ", " : "", a === P.name ? el("b", { textContent: a }) : a])) : null; }
+  function detail(it) {
+    const f = [];
+    if (it.photo) f.push(el("figure", {}, el("img", { src: it.photo, alt: t(it.caption) || t(it.title) }), it.caption ? el("figcaption", { textContent: t(it.caption) }) : null));
+    f.push(el("h3", { textContent: t(it.title) }));
+    if (it.when) f.push(el("p", { className: "when", textContent: t(it.when) }));
+    f.push(authors(it), el("p", { className: "txt", textContent: t(it.text) }));
+    if (it.points) f.push(el("ul", { className: "pts" }, ...it.points.map(p => el("li", { textContent: t(p) }))));
+    f.push(links(it.links));
+    return f.filter(Boolean);
+  }
+  function panel(z, i) {
+    cur = { z, i };
+    const items = Z[z].items || [], b = $("#pBody");
+    $("#panel").hidden = false; body.dataset.panel = 1;
+    $("#pName").textContent = t(Z[z].n);
+    if (z === "about") b.replaceChildren(el("figure", { className: "me" }, el("img", { src: P.portrait, alt: `Photo of ${P.name}` })), el("h3", { textContent: P.name }), el("p", { className: "txt", textContent: t(P.about) }), el("ul", { className: "contact" }, ...contacts()));
+    else if (i < 0) b.replaceChildren(el("p", { textContent: t(Z[z].intro) }), el("ul", { className: "list" }, ...items.map((it, k) => el("li", {}, el("button", { onclick: () => on.go(z, k) }, el("span", { textContent: t(it.title) }), it.when ? el("small", { textContent: t(it.when) }) : null)))));
+    else b.replaceChildren(...detail(items[i]));
+    b.scrollTop = 0;
+    const many = i >= 0 && items.length > 1;
+    $("#pFoot").hidden = !many;
+    $("#pList").hidden = z === "exp";
+    if (many) $("#pNum").textContent = `${i + 1} / ${items.length}`;
+  }
+  function closePanel() { cur = null; $("#panel").hidden = true; body.dataset.panel = 0; }
+
+  function textPage() {
+    const sec = z => el("section", {}, el("h2", { textContent: t(Z[z].n) }), ...Z[z].items.map(it => el("div", {},
+      el("h3", {}, t(it.title), it.when ? el("small", { textContent: t(it.when) }) : null), authors(it), el("p", { textContent: t(it.text) }),
+      it.points ? el("ul", {}, ...it.points.map(p => el("li", { textContent: t(p) }))) : null, links(it.links))));
+    $("#text").replaceChildren(el("article", {},
+      el("div", { className: "top" }, el("h1", { textContent: P.name }), body.dataset.no3d ? null : el("button", { className: "btn main", textContent: t(S.to3d), onclick: () => showText(false) })),
+      body.dataset.no3d ? el("p", { textContent: t(S.no3d) }) : null,
+      el("p", { textContent: t(P.about) }), el("ul", { className: "contact" }, ...contacts()), ...["exp", "lab", "next", "paper", "work", "tool", "teach", "play"].map(sec)));
+  }
+  function showText(v) { $("#text").hidden = !v; if (v) { textPage(); $("#text").querySelector("button,a")?.focus({ preventScroll: true }); $("#text").scrollTop = 0; } else $("#bText").focus({ preventScroll: true }); }
+  function no3d() { body.dataset.no3d = 1; $("#load").classList.add("off"); showText(true); }
+
+  function paint() {
+    $("#brand").textContent = P.name; $("#hi").textContent = S.hi(P.name); $("#tag").textContent = t(P.tagline); $("#about").textContent = t(P.about);
+    $("#enter").textContent = t(S.enter); $("#guide").textContent = t(S.guide); $("#back").textContent = t(S.back); $("#pList").textContent = t(S.all);
+    $("#contact").replaceChildren(...contacts());
+    $("#lName").textContent = t(S.load); $("#lMsg").textContent = t(S.wait); $("#stage").setAttribute("aria-label", t(S.canvas));
+    for (const [id, k] of [["bText", "text"], ["bMusic", "music"], ["bTime", "time"], ["bWalk", "walk"], ["pClose", "close"], ["pPrev", "prev"], ["pNext", "next"]]) { const b = $("#" + id); b.title = t(S[k]); b.setAttribute("aria-label", t(S[k])); }
+    const now = $("#nav [aria-current=true]")?.dataset.z;
+    $("#nav").replaceChildren(...["home", "exp", "lab", "next", "paper", "work", "wall", "tool", "teach", "play", "scan"].map(z => { const b = el("button", { onclick: () => on.go?.(z) }, icon(z), el("span", { textContent: t(Z[z].n) })); b.dataset.z = z; b.id = "nav-" + z; return b; }));
+    if (now) mark(now);
+    if (cur) panel(cur.z, cur.i);
+    if (!$("#text").hidden) textPage();
+  }
+  const more = () => { const n = $("#nav"); n.classList.toggle("more", n.scrollLeft + n.clientWidth < n.scrollWidth - 4); };
+  $("#nav").addEventListener("scroll", more, { passive: true }); addEventListener("resize", more); document.fonts.ready.then(more);
+  function mark(z) { document.querySelectorAll("#nav button").forEach(b => { b.setAttribute("aria-current", b.dataset.z === z); if (b.dataset.z === z) b.scrollIntoView({ block: "nearest", inline: "nearest" }); }); }
+  function hint(s) { const h = $("#hint"); h.hidden = !s; if (s) h.textContent = t(s); }
+
+  $("#bText").onclick = () => showText(true);
+  $("#pClose").onclick = () => on.close?.();
+  $("#pList").onclick = () => on.go(cur.z);
+  const step = d => { if (cur && cur.i >= 0) { const n = Z[cur.z].items.length; if (n > 1) on.go(cur.z, (cur.i + d + n) % n); } };
+  $("#pPrev").onclick = () => step(-1); $("#pNext").onclick = () => step(1);
+  addEventListener("keydown", e => {
+    if (!$("#text").hidden) { if (e.key === "Escape" && !body.dataset.no3d) showText(false); return; }
+    if (e.key === "Escape") on.close?.();
+    if (cur && e.key === "ArrowRight") step(1);
+    if (cur && e.key === "ArrowLeft") step(-1);
+  });
+  paint(); more();
+  return { P, Z, $, t, el, on, panel, closePanel, no3d, mark, hint, get cur() { return cur; } };
+})();
