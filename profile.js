@@ -256,7 +256,8 @@ window.PROFILE = {
       spine: "Fourier", color: "#e0a53c",
       title: "Fourier-feature 3D occupancy network", when: "Spring 2026",
       text: "Extended coordinate-based neural representations from 2D regression to continuous 3D occupancy prediction.",
-      points: ["Gaussian Fourier features reduce spectral bias and recover higher-frequency boundaries"]
+      points: ["Gaussian Fourier features reduce spectral bias and recover higher-frequency boundaries"],
+      photo: "photos/fourier-image.png", caption: "The 2D step: a small NumPy network learns a 128 × 128 image from pixel coordinates. Left is its output, right is the original. Below: epochs 0, 62, 248 and 434."
     },
     {
       spine: "EduConnect", color: "#3f9f86",
