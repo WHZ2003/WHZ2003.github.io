@@ -190,6 +190,26 @@ window.PROFILE = {
         "Hybrid memory search with keywords and local Chinese embeddings"
       ],
       links: [["GitHub", "https://github.com/WHZ2003/Little-Blue"]]
+    },
+    {
+      spine: "FPGA Game", color: "#c23a6b",
+      title: "Two-player fighting game on an FPGA", when: "Spring 2024",
+      text: "The fighters, graphics and music are all hardware, written in SystemVerilog. It plays over HDMI with a USB keyboard. Final project for UIUC ECE 385.",
+      points: [
+        "One state machine per fighter, with sprites stored in on-chip memory",
+        "Earlier labs: a 16-bit CPU and an HDMI text controller on AXI4-Lite"
+      ],
+      photo: "photos/fpga-fight.png", caption: "A frame drawn from the game's sprite memories"
+    },
+    {
+      spine: "RISC-V OS", color: "#4d8c57",
+      title: "A Unix-like OS on RISC-V", when: "Fall 2024",
+      text: "A small operating system in C and RISC-V assembly that loads and runs user programs in QEMU. Team project for UIUC ECE 391.",
+      points: [
+        "Virtual memory, processes with fork and exec, and system calls",
+        "A file system, plus serial port and disk drivers",
+        "Runs a text Star Trek game and a Rule 30 animation at the same time"
+      ]
     }
   ],
 
@@ -205,7 +225,7 @@ window.PROFILE = {
 
   /* Tool drawer: the first four groups sit in the drawer */
   skills: [
-    { title: "Programming", text: "Python, C/C++, Julia" },
+    { title: "Programming", text: "Python, C/C++, Julia, SystemVerilog, RISC-V assembly" },
     { title: "Deep learning", text: "PyTorch, diffusion models, Diffusion Transformers, vision-language models" },
     { title: "3D vision and graphics", text: "3D reconstruction, SDFs, occupancy networks, triplanes, point clouds, Marching Cubes" },
     { title: "Systems and tools", text: "CUDA, OpenCV, ROS, Linux, Git, LaTeX" }
