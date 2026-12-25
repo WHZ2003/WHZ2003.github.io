@@ -7,7 +7,7 @@
   const touch = matchMedia("(pointer:coarse)").matches, still = matchMedia("(prefers-reduced-motion:reduce)").matches, PI = Math.PI;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, touch ? 1.6 : 2));
-  const room = window.buildRoom(renderer, U), { scene, R } = room, inner = buildInner(), bench = window.Bench(room, U), arena = window.Arena(room, U), v3 = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
+  const room = window.buildRoom(renderer, U), { scene, R } = room, inner = buildInner(), bench = window.Bench(room, U), arena = window.Arena(room, U), sky = window.Sky(room, U), v3 = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
   const cam = new T.PerspectiveCamera(30, 1, .05, 220), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 
   /* ---------- state ---------- */
@@ -190,7 +190,7 @@
 
   /* ---------- every frame ---------- */
   let last = performance.now(), tm = 0, cutV = 0;
-  function size() { W = innerWidth; H = innerHeight; renderer.setSize(W, H, false); cam.aspect = W / H; if (room.cloud) room.cloud.material.uniforms.uPx.value = H * renderer.getPixelRatio() / 2 / tan(30); inner.lay(); }
+  function size() { W = innerWidth; H = innerHeight; renderer.setSize(W, H, false); cam.aspect = W / H; sky.size(W, H, renderer.getPixelRatio()); if (room.cloud) room.cloud.material.uniforms.uPx.value = H * renderer.getPixelRatio() / 2 / tan(30); inner.lay(); }
   function frame(t1) {
     requestAnimationFrame(frame); const dt = Math.min(.05, (t1 - last) / 1000); last = t1; tm += dt; idle += dt;
     if (!$("#text").hidden) return;
@@ -206,7 +206,7 @@
     room.exhibits.forEach((x, i) => { const m = x.userData.model, s = S.zone === "lab" && S.idx === i; m.rotation.y = s ? m.rotation.y + dt * .6 : m.rotation.y * (1 - Math.min(1, dt * 4)); m.position.y += ((s ? .04 : 0) - m.position.y) * Math.min(1, dt * 5); });
     room.tools.forEach((x, i) => { const s = S.zone === "tool" && S.idx === i; x.position.y += ((s ? .06 : -.1) - x.position.y) * Math.min(1, dt * 6); x.rotation.y = s ? x.rotation.y + dt : 0; });
     room.frames.forEach((x, i) => { const s = S.zone === "wall" && S.idx === i ? 1.05 : 1; x.scale.setScalar(x.scale.x + (s - x.scale.x) * Math.min(1, dt * 6)); });
-    bot.tick(dt, tm); room.tick(still ? 0 : dt, tm); inner.tick(dt, tm); if (S.mode !== "inner") { bench.tick(dt, tm, touch ? null : ptr); arena.tick(dt); }
+    bot.tick(dt, tm); room.tick(still ? 0 : dt, tm); inner.tick(dt, tm); if (S.mode !== "inner") { bench.tick(dt, tm, touch ? null : ptr); arena.tick(dt); sky.tick(dt, { hero: S.hero && S.mode === "orbit", scan: S.scan, close: S.mode === "focus", night: S.night, to: S.nightTo }); }
     if (look && !touch && !pts.size && k >= 1) { look = false; const h = pick(mx, my), a = h?.hot, tip = $("#tip"); hover = a; cvs.classList.toggle("hit", !!a); const s = a && document.elementFromPoint(mx, my) === cvs ? (a.label ? a.label() : t(Z[a.zone].spot)) : ""; tip.hidden = !s; if (s) { tip.textContent = s; tip.style.transform = `translate(${Math.min(mx + 16, W - tip.offsetWidth - 10)}px,${Math.min(my + 18, H - 44)}px)`; } }
     renderer.render(S.mode === "inner" ? inner.sc : scene, cam);
   }
