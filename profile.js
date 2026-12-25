@@ -104,11 +104,11 @@ window.PROFILE = {
     }
   ],
 
-  /* Posters above the sofa. poster picks the drawing (endfield / zenless / rail) */
+  /* Posters above the sofa. poster picks the drawing (endfield / zenless / rail), line is the game's own slogan; "/" is where the poster breaks it */
   games: [
-    { poster: "endfield", title: "Arknights: Endfield", text: "Exploration, squad combat and building automated factories. By Hypergryph." },
-    { poster: "zenless", title: "Zenless Zone Zero", text: "Stylish action combat in the city of New Eridu. By HoYoverse." },
-    { poster: "rail", title: "Honkai: Star Rail", text: "A turn-based space adventure aboard the Astral Express. By HoYoverse." }
+    { poster: "endfield", title: "Arknights: Endfield", line: "Over the frontier, / into the front", text: "Exploration, squad combat and building automated factories. By Hypergryph." },
+    { poster: "zenless", title: "Zenless Zone Zero", line: "Welcome to / New Eridu", text: "Stylish action combat in the city of New Eridu. By HoYoverse." },
+    { poster: "rail", title: "Honkai: Star Rail", line: "May this journey / lead us starward", text: "A turn-based space adventure aboard the Astral Express. By HoYoverse." }
   ],
 
   /* Coffee table: published papers. The first one is printed on the cover */
@@ -210,6 +210,25 @@ window.PROFILE = {
         "A file system, plus serial port and disk drivers",
         "Runs a text Star Trek game and a Rule 30 animation at the same time"
       ]
+    }
+  ],
+
+  /* FPGA bench: three programs that run on the screen, in this order (lab/bench.js) */
+  bench: [
+    {
+      title: "Fighting game", when: "Spring 2024",
+      text: "The ECE 385 final project, playable here. On the FPGA the fighters, graphics and music are all hardware. This version follows the original SystemVerilog frame by frame.",
+      points: ["Ten hits win. You only land one when you face the other fighter", "The computer opponent is new: the original always needs two people"]
+    },
+    {
+      title: "16-bit CPU", when: "Spring 2024",
+      text: "The SLC-3 processor from ECE 385, one clock at a time. Orange marks what drives the bus, teal marks what loads, and yellow marks the registers being read.",
+      points: ["Multiply reads the switches: change A or B, here or on the board", "The lights on the board show the instruction, the right-hand digits show the output"]
+    },
+    {
+      title: "RISC-V OS", when: "Fall 2024",
+      text: "The ECE 391 team's kernel, booting in a RISC-V emulator inside your browser. It loads the classic Super Star Trek from disk and runs it as a user program.",
+      points: ["The buttons follow the question on screen, or just type", "In the course it ran in QEMU, not on the FPGA board", "This is a checkpoint build that runs one program. The final version also has fork"]
     }
   ],
 

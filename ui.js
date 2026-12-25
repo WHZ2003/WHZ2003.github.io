@@ -6,7 +6,7 @@ window.UI = (() => {
 
   const ICON = {
     home: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", exp: "M4 5h16v11H4zM9 20h6M12 16v4", lab: "M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 15h8",
-    work: "M5 4h4v16H5zM9 6h4v14H9zM14 7l4-1 3 13-4 1z", wall: "M4 5h16v14H4zM7 16l4-5 3 3 2-2 2 4", tool: "M4 6h16v5H4zM4 13h16v5H4zM10 8.5h4M10 15.5h4",
+    work: "M5 4h4v16H5zM9 6h4v14H9zM14 7l4-1 3 13-4 1z", fpga: "M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4", wall: "M4 5h16v14H4zM7 16l4-5 3 3 2-2 2 4", tool: "M4 6h16v5H4zM4 13h16v5H4zM10 8.5h4M10 15.5h4",
     next: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6", play: "M7 7h10a5 5 0 0 1 5 5v2a3 3 0 0 1-5.5 1.7L15 14H9l-1.5 1.7A3 3 0 0 1 2 14v-2a5 5 0 0 1 5-5zM8 9v3M6.5 10.5h3M15.5 10.5h.01M17.5 11.5h.01",
     paper: "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6", teach: "M4 5h16v11H4zM8 9h5M8 12h8M8 20l2-4M16 20l-2-4", scan: "M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M12 3a9 9 0 0 1 9 9M12 7a5 5 0 0 1 5 5M3 12a9 9 0 0 0 9 9M7 12a5 5 0 0 0 5 5"
   };
@@ -20,6 +20,7 @@ window.UI = (() => {
     play: { n: "Games", items: P.games, spot: "Games I play", intro: "What I play when the work is done." },
     paper: { n: "Paper", items: P.papers, spot: "Published paper" },
     work: { n: "Projects", items: P.projects, spot: "Bookshelf", intro: "Every book on the middle shelf is a project. Pull one out." },
+    fpga: { n: "FPGA", items: P.bench, spot: "FPGA bench: play or look inside", intro: "The bench is switched on. Pick what runs on the screen." },
     wall: { n: "Results", items: P.results, spot: "Results wall", intro: "Real inputs and outputs from the work." },
     tool: { n: "Skills", items: P.skills, spot: "Tool drawer", intro: "The tools I reach for." },
     teach: { n: "Teaching", items: P.teaching, spot: "Whiteboard", intro: "Courses I helped teach at UIUC." },
@@ -41,11 +42,13 @@ window.UI = (() => {
   function links(list) { return list?.length ? el("p", { className: "links" }, ...list.map(([k, u]) => el("a", { href: u, target: "_blank", rel: "noopener", textContent: `View on ${k}` }))) : null; }
   function contacts() { return P.contact.map(c => el("li", {}, el("b", { textContent: t(c.label) }), el("a", { href: c.href, target: c.href.startsWith("http") ? "_blank" : "", rel: "noopener", textContent: c.value }))); }
   function authors(it) { return it.authors ? el("p", { className: "who" }, ...it.authors.flatMap((a, i) => [i ? ", " : "", a === P.name ? el("b", { textContent: a }) : a])) : null; }
+  const line = it => `“${t(it.line).replace(" / ", " ")}”`;
   function detail(it) {
     const f = [];
     if (it.photo) f.push(el("figure", {}, el("img", { src: it.photo, alt: t(it.caption) || t(it.title) }), it.caption ? el("figcaption", { textContent: t(it.caption) }) : null));
     f.push(el("h3", { textContent: t(it.title) }));
     if (it.when) f.push(el("p", { className: "when", textContent: t(it.when) }));
+    if (it.line) f.push(el("p", { className: "line", textContent: line(it) }));
     f.push(authors(it), el("p", { className: "txt", textContent: t(it.text) }));
     if (it.points) f.push(el("ul", { className: "pts" }, ...it.points.map(p => el("li", { textContent: t(p) }))));
     f.push(links(it.links));
@@ -57,8 +60,8 @@ window.UI = (() => {
     $("#panel").hidden = false; body.dataset.panel = 1;
     $("#pName").textContent = t(Z[z].n);
     if (z === "about") b.replaceChildren(el("figure", { className: "me" }, el("img", { src: P.portrait, alt: `Photo of ${P.name}` })), el("h3", { textContent: P.name }), el("p", { className: "txt", textContent: t(P.about) }), el("ul", { className: "contact" }, ...contacts()));
-    else if (i < 0) b.replaceChildren(el("p", { textContent: t(Z[z].intro) }), el("ul", { className: "list" }, ...items.map((it, k) => el("li", {}, el("button", { onclick: () => on.go(z, k) }, el("span", { textContent: t(it.title) }), it.when ? el("small", { textContent: t(it.when) }) : null)))));
-    else b.replaceChildren(...detail(items[i]));
+    else if (i < 0) b.replaceChildren(el("p", { textContent: t(Z[z].intro) }), el("ul", { className: "list" }, ...items.map((it, k) => el("li", {}, el("button", { onclick: () => on.go(z, k), className: it.line ? "tall" : "" }, el("span", { textContent: t(it.title) }), it.when ? el("small", { textContent: t(it.when) }) : it.line ? el("small", { textContent: line(it) }) : null)))));
+    else { const c = on.extra?.(z, i), d = detail(items[i]); if (c) { $("#pName").textContent = t(items[i].title); d.splice(0, 1, c); } b.replaceChildren(...d); }
     b.scrollTop = 0;
     const many = i >= 0 && items.length > 1;
     $("#pFoot").hidden = !many;
@@ -69,12 +72,12 @@ window.UI = (() => {
 
   function textPage() {
     const sec = z => el("section", {}, el("h2", { textContent: t(Z[z].n) }), ...Z[z].items.map(it => el("div", {},
-      el("h3", {}, t(it.title), it.when ? el("small", { textContent: t(it.when) }) : null), authors(it), el("p", { textContent: t(it.text) }),
+      el("h3", {}, t(it.title), it.when ? el("small", { textContent: t(it.when) }) : null), it.line ? el("p", { textContent: line(it) }) : null, authors(it), el("p", { textContent: t(it.text) }),
       it.points ? el("ul", {}, ...it.points.map(p => el("li", { textContent: t(p) }))) : null, links(it.links))));
     $("#text").replaceChildren(el("article", {},
       el("div", { className: "top" }, el("h1", { textContent: P.name }), body.dataset.no3d ? null : el("button", { className: "btn main", textContent: t(S.to3d), onclick: () => showText(false) })),
       body.dataset.no3d ? el("p", { textContent: t(S.no3d) }) : null,
-      el("p", { textContent: t(P.about) }), el("ul", { className: "contact" }, ...contacts()), ...["exp", "lab", "next", "paper", "work", "tool", "teach", "play"].map(sec)));
+      el("p", { textContent: t(P.about) }), el("ul", { className: "contact" }, ...contacts()), ...["exp", "lab", "next", "paper", "work", "fpga", "tool", "teach", "play"].map(sec)));
   }
   function showText(v) { $("#text").hidden = !v; if (v) { textPage(); $("#text").querySelector("button,a")?.focus({ preventScroll: true }); $("#text").scrollTop = 0; } else $("#bText").focus({ preventScroll: true }); }
   function no3d() { body.dataset.no3d = 1; $("#load").classList.add("off"); showText(true); }
@@ -86,7 +89,7 @@ window.UI = (() => {
     $("#lName").textContent = t(S.load); $("#lMsg").textContent = t(S.wait); $("#stage").setAttribute("aria-label", t(S.canvas));
     for (const [id, k] of [["bText", "text"], ["bMusic", "music"], ["bTime", "time"], ["bWalk", "walk"], ["pClose", "close"], ["pPrev", "prev"], ["pNext", "next"]]) { const b = $("#" + id); b.title = t(S[k]); b.setAttribute("aria-label", t(S[k])); }
     const now = $("#nav [aria-current=true]")?.dataset.z;
-    $("#nav").replaceChildren(...["home", "exp", "lab", "next", "paper", "work", "wall", "tool", "teach", "play", "scan"].map(z => { const b = el("button", { onclick: () => on.go?.(z) }, icon(z), el("span", { textContent: t(Z[z].n) })); b.dataset.z = z; b.id = "nav-" + z; return b; }));
+    $("#nav").replaceChildren(...["home", "exp", "lab", "next", "paper", "work", "fpga", "wall", "tool", "teach", "play", "scan"].map(z => { const b = el("button", { onclick: () => on.go?.(z) }, icon(z), el("span", { textContent: t(Z[z].n) })); b.dataset.z = z; b.id = "nav-" + z; return b; }));
     if (now) mark(now);
     if (cur) panel(cur.z, cur.i);
     if (!$("#text").hidden) textPage();
@@ -103,7 +106,9 @@ window.UI = (() => {
   $("#pPrev").onclick = () => step(-1); $("#pNext").onclick = () => step(1);
   addEventListener("keydown", e => {
     if (!$("#text").hidden) { if (e.key === "Escape" && !body.dataset.no3d) showText(false); return; }
+    if (on.key?.(e)) return;
     if (e.key === "Escape") on.close?.();
+    if (e.target.tagName === "INPUT") return;
     if (cur && e.key === "ArrowRight") step(1);
     if (cur && e.key === "ArrowLeft") step(-1);
   });

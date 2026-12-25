@@ -7,12 +7,12 @@
   const touch = matchMedia("(pointer:coarse)").matches, still = matchMedia("(prefers-reduced-motion:reduce)").matches, PI = Math.PI;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, touch ? 1.6 : 2));
-  const room = window.buildRoom(renderer, U), { scene, R } = room, inner = buildInner(), v3 = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
+  const room = window.buildRoom(renderer, U), { scene, R } = room, inner = buildInner(), bench = window.Bench(room, U), v3 = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
   const cam = new T.PerspectiveCamera(30, 1, .05, 220), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 
   /* ---------- state ---------- */
   const S = { mode: "orbit", back: "orbit", zone: null, idx: -1, hero: true, tour: null, scan: false, night: 1, nightTo: 1 };
-  const orb = { th: PI / 4, ph: .98, zoom: 1, tth: PI / 4, tph: .98, tz: 1 }, me = { x: .62, z: 3.9, yaw: .16, pitch: -.06, goal: null };
+  const orb = { th: PI / 4, ph: .98, zoom: 1, tth: PI / 4, tph: .98, tz: 1 }, me = { x: .3, z: 2.55, yaw: .1, pitch: -.06, goal: null };
   const now = { p: v3(16, 12, 16), l: v3(0, 1.4, 0), f: 30 }, from = { p: v3(), l: v3(), f: 30 }; let k = 1, dur = 1, off = { x: 0, y: 0 }, W = 1, H = 1, idle = 0, busy = false;
   const wide = () => W > 860, tan = f => Math.tan(f * PI / 360);
   const fly = (s = 1.15) => { from.p.copy(now.p); from.l.copy(now.l); from.f = now.f; k = 0; dur = still ? .01 : s; };
@@ -38,6 +38,7 @@
     $("#back").hidden = S.mode !== "inner"; $("#bWalk").setAttribute("aria-pressed", S.mode === "walk"); $("#joy").hidden = !(touch && S.mode === "walk");
     const h = { walk: touch ? "Stick to move, drag to look, tap objects" : "WASD to move, drag to look, click the floor to walk, Esc to leave", inner: "You are inside the screen. Pick a chapter." }[S.mode];
     U.hint(U.cur || S.tour ? null : S.scan && S.mode === "orbit" ? "The room as a LiDAR sees it. Press Scan again to restore it." : h);
+    bench.show(S.mode === "focus" && S.zone === "fpga" ? S.idx : -1);
     bot.to(room.STOP[S.zone] || (S.mode === "walk" ? [1.55, .5] : null) || (S.scan && S.mode === "orbit" ? room.STOP.scan : room.STOP.home));
   }
   function open(z, i = -1) {
@@ -85,17 +86,17 @@
   }
   function walk(x, z) {
     if (S.mode === "walk") return close();
-    const go = () => { endTour(true); U.closePanel(); Object.assign(S, { mode: "walk", back: "walk", zone: null, idx: -1, hero: false }); if (x != null && free(x, z)) { me.x = x; me.z = z; me.yaw = Math.atan2(x - 0, z + 1); } else { me.x = .62; me.z = 3.9; me.yaw = .16; } me.pitch = -.06; me.goal = null; sync(); fly(1.4); };
+    const go = () => { endTour(true); U.closePanel(); Object.assign(S, { mode: "walk", back: "walk", zone: null, idx: -1, hero: false }); if (x != null && free(x, z)) { me.x = x; me.z = z; me.yaw = Math.atan2(x - 0, z + 1); } else { me.x = .3; me.z = 2.55; me.yaw = .1; } me.pitch = -.06; me.goal = null; sync(); fly(1.4); };
     S.mode === "inner" ? leave(go) : go();
   }
   const free = (x, z) => Math.abs(x) < R - .3 && Math.abs(z) < R - .3 && !room.BLOCK.some(([a, b, c, d]) => x > a - .28 && x < b + .28 && z > c - .28 && z < d + .28);
 
   /* tour */
   const LINE = {
-    exp: "Start with the computer. My education lives inside the screen.", lab: "Four models for four research projects.", next: "This little arm picks its own viewpoint. That is the problem I want to work on next.", play: "And when the work is done: three games.", paper: "Coffee table reading: a published paper on hearing, tinnitus and the ageing brain.", work: "Each book is a project. The microscope belongs to Z Agent.",
+    exp: "Start with the computer. My education lives inside the screen.", lab: "Four models for four research projects.", next: "This little arm picks its own viewpoint. That is the problem I want to work on next.", play: "And when the work is done: three games.", paper: "Coffee table reading: a published paper on hearing, tinnitus and the ageing brain.", work: "Each book is a project. The microscope belongs to Z Agent.", fpga: "This bench is switched on. Play the fighting game, step through a CPU, or boot an operating system.",
     wall: "Real inputs and outputs, including a point-cloud map of a campus.", tool: "The drawer holds the tools I use most.", teach: "I helped teach two courses: algorithms, and C programming.", scan: "Last stop: the room through a LiDAR's eyes."
   };
-  const ROUTE = [["The full tour", ["exp", "lab", "work", "wall", "tool", "play", "paper", "next", "teach", "scan"]], ["Just the research", ["lab", "wall", "paper", "next", "scan"]], ["Get to know me", ["exp", "work", "tool", "play", "teach"]]];
+  const ROUTE = [["The full tour", ["exp", "lab", "work", "fpga", "wall", "tool", "play", "paper", "next", "teach", "scan"]], ["Just the research", ["lab", "wall", "paper", "next", "scan"]], ["Get to know me", ["exp", "work", "fpga", "tool", "play", "teach"]]];
   const say = (msg, btns) => { const s = $("#say"); s.hidden = !msg; if (msg) s.replaceChildren(U.el("p", { textContent: t(msg) }), U.el("div", {}, ...btns.map(([l, f, m]) => U.el("button", { textContent: t(l), onclick: f, className: m ? "main" : "" })))); };
   function menu() { if (S.mode === "inner") return leave(menu); if (S.mode === "focus" || S.hero) overview(); S.tour = { menu: true }; body.dataset.tour = 1; U.hint(null); bot.wave = 2; const show = () => say("Hi, I'll show you around. Where to first?", [...ROUTE.map(([a, r], i) => [a, () => tour(r), !i]), ["Not now", () => endTour()]]); S.tour.show = show; show(); }
   function tour(r, i = 0) {
@@ -138,6 +139,8 @@
     if (!h) return; idle = 0;
     if (h.floor) { if (S.mode === "walk") me.goal = [h.p.x, h.p.z]; else if (S.mode === "orbit" && !S.hero && !S.tour) walk(h.p.x, h.p.z); return; }
     const a = h.hot; if (a.zone) return open(a.zone, a.i ?? -1);
+    if (a.act === "screen") return S.zone === "fpga" && S.idx >= 0 ? bench.click() : open("fpga", S.zone === "fpga" ? 0 : -1);
+    if (a.act === "switch") return S.zone === "fpga" && bench.flip(a.i) || open("fpga", 1);
     if (a.act === "bot") return menu();
     if (a.act === "coffee") { room.puff(); return flashHint("Careful, it's hot."); }
     if (a.act === "city") return flashHint(room.nextCity());
@@ -193,13 +196,13 @@
     room.tools.forEach((x, i) => { const s = S.zone === "tool" && S.idx === i; x.position.y += ((s ? .06 : -.1) - x.position.y) * Math.min(1, dt * 6); x.rotation.y = s ? x.rotation.y + dt : 0; });
     room.frames.forEach((x, i) => { const s = S.zone === "wall" && S.idx === i ? 1.05 : 1; x.scale.setScalar(x.scale.x + (s - x.scale.x) * Math.min(1, dt * 6)); });
     if (au?.on) room.disc.rotation.y -= dt * 3.4; room.arm.rotation.y += ((au?.on ? -.42 : .1) - room.arm.rotation.y) * Math.min(1, dt * 3);
-    bot.tick(dt, tm); room.tick(still ? 0 : dt, tm); inner.tick(dt, tm);
+    bot.tick(dt, tm); room.tick(still ? 0 : dt, tm); inner.tick(dt, tm); if (S.mode !== "inner") bench.tick(dt, tm, touch ? null : ptr);
     if (look && !touch && !pts.size && k >= 1) { look = false; const h = pick(mx, my), a = h?.hot, tip = $("#tip"); hover = a; cvs.classList.toggle("hit", !!a); const s = a && document.elementFromPoint(mx, my) === cvs ? (a.label ? a.label() : t(Z[a.zone].spot)) : ""; tip.hidden = !s; if (s) { tip.textContent = s; tip.style.transform = `translate(${Math.min(mx + 16, W - tip.offsetWidth - 10)}px,${Math.min(my + 18, H - 44)}px)`; } }
     renderer.render(S.mode === "inner" ? inner.sc : scene, cam);
   }
 
   /* ---------- wiring ---------- */
-  Object.assign(U.on, { go: open, close });
+  Object.assign(U.on, { go: open, close, key: e => bench.key(e, true), extra: (z, i) => z === "fpga" ? bench.controls(i) : null }); addEventListener("keyup", e => bench.key(e, false));
   $("#enter").onclick = () => { S.hero = false; sync(); fly(1.3); }; $("#guide").onclick = menu; $("#back").onclick = () => leave(); $("#bWalk").onclick = () => walk(); $("#bMusic").onclick = music;
   $("#bTime").onclick = () => { S.nightTo = 1 - S.nightTo; document.documentElement.dataset.time = S.nightTo ? "night" : "day"; try { localStorage.setItem("studio-time", S.nightTo); } catch {} };
   try { if (localStorage.getItem("studio-time") === "0") { S.night = S.nightTo = 0; document.documentElement.dataset.time = "day"; } } catch {}
