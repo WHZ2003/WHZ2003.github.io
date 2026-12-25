@@ -7,7 +7,7 @@
   const touch = matchMedia("(pointer:coarse)").matches, still = matchMedia("(prefers-reduced-motion:reduce)").matches, PI = Math.PI;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, touch ? 1.6 : 2));
-  const room = window.buildRoom(renderer, U), { scene, R } = room, inner = buildInner(), bench = window.Bench(room, U), v3 = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
+  const room = window.buildRoom(renderer, U), { scene, R } = room, inner = buildInner(), bench = window.Bench(room, U), arena = window.Arena(room, U), v3 = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
   const cam = new T.PerspectiveCamera(30, 1, .05, 220), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 
   /* ---------- state ---------- */
@@ -38,13 +38,13 @@
     $("#back").hidden = S.mode !== "inner"; $("#bWalk").setAttribute("aria-pressed", S.mode === "walk"); $("#joy").hidden = !(touch && S.mode === "walk");
     const h = { walk: touch ? "Stick to move, drag to look, tap objects" : "WASD to move, drag to look, click the floor to walk, Esc to leave", inner: "You are inside the screen. Pick a chapter." }[S.mode];
     U.hint(U.cur || S.tour ? null : S.scan && S.mode === "orbit" ? "The room as a LiDAR sees it. Press Scan again to restore it." : h);
-    bench.show(S.mode === "focus" && S.zone === "fpga" ? S.idx : -1);
+    bench.show(S.mode === "focus" && S.zone === "fpga" ? S.idx : -1); arena.show(S.mode === "focus" && S.zone === "bots" && S.idx >= 0);
     bot.to(room.STOP[S.zone] || (S.mode === "walk" ? [1.55, .5] : null) || (S.scan && S.mode === "orbit" ? room.STOP.scan : room.STOP.home));
   }
   function open(z, i = -1) {
     if (busy) return;
     if (z === "home") return home();
-    if (z === "scan") return scan();
+    if (z === "scan") { if (S.tour) endTour(true); return scan(); }
     if (z === "exp") return S.mode === "inner" ? chapter(i) : enter(i);
     if (S.mode === "inner") return leave(() => open(z, i));
     if (S.tour) endTour(true); if (S.scan) scan(false);
@@ -93,10 +93,10 @@
 
   /* tour */
   const LINE = {
-    exp: "Start with the computer. My education lives inside the screen.", lab: "Four models for four research projects.", next: "This little arm picks its own viewpoint. That is the problem I want to work on next.", play: "And when the work is done: three games.", paper: "Coffee table reading: a published paper on hearing, tinnitus and the ageing brain.", work: "Each book is a project. The microscope belongs to Z Agent.", fpga: "This bench is switched on. Play the fighting game, step through a CPU, or boot an operating system.",
+    exp: "Start with the computer. My education lives inside the screen.", lab: "Four models for four research projects.", next: "This little arm picks its own viewpoint. That is the problem I want to work on next.", play: "And when the work is done: three games.", paper: "Coffee table reading: a published paper on hearing, tinnitus and the ageing brain.", work: "Each book is a project. The microscope belongs to Z Agent.", fpga: "This bench is switched on. Play the fighting game, step through a CPU, or boot an operating system.", bots: "Two copies of my senior design battlebot. They fight on their own, or you can drive one.",
     wall: "Real inputs and outputs, including a point-cloud map of a campus.", tool: "The drawer holds the tools I use most.", teach: "I helped teach two courses: algorithms, and C programming.", scan: "Last stop: the room through a LiDAR's eyes."
   };
-  const ROUTE = [["The full tour", ["exp", "lab", "work", "fpga", "wall", "tool", "play", "paper", "next", "teach", "scan"]], ["Just the research", ["lab", "wall", "paper", "next", "scan"]], ["Get to know me", ["exp", "work", "fpga", "tool", "play", "teach"]]];
+  const ROUTE = [["The full tour", ["exp", "lab", "work", "fpga", "bots", "wall", "tool", "play", "paper", "next", "teach", "scan"]], ["Just the research", ["lab", "wall", "paper", "next", "scan"]], ["Get to know me", ["exp", "work", "fpga", "bots", "tool", "play", "teach"]]];
   const say = (msg, btns) => { const s = $("#say"); s.hidden = !msg; if (msg) s.replaceChildren(U.el("p", { textContent: t(msg) }), U.el("div", {}, ...btns.map(([l, f, m]) => U.el("button", { textContent: t(l), onclick: f, className: m ? "main" : "" })))); };
   function menu() { if (S.mode === "inner") return leave(menu); if (S.mode === "focus" || S.hero) overview(); S.tour = { menu: true }; body.dataset.tour = 1; U.hint(null); bot.wave = 2; const show = () => say("Hi, I'll show you around. Where to first?", [...ROUTE.map(([a, r], i) => [a, () => tour(r), !i]), ["Not now", () => endTour()]]); S.tour.show = show; show(); }
   function tour(r, i = 0) {
@@ -196,13 +196,13 @@
     room.tools.forEach((x, i) => { const s = S.zone === "tool" && S.idx === i; x.position.y += ((s ? .06 : -.1) - x.position.y) * Math.min(1, dt * 6); x.rotation.y = s ? x.rotation.y + dt : 0; });
     room.frames.forEach((x, i) => { const s = S.zone === "wall" && S.idx === i ? 1.05 : 1; x.scale.setScalar(x.scale.x + (s - x.scale.x) * Math.min(1, dt * 6)); });
     if (au?.on) room.disc.rotation.y -= dt * 3.4; room.arm.rotation.y += ((au?.on ? -.42 : .1) - room.arm.rotation.y) * Math.min(1, dt * 3);
-    bot.tick(dt, tm); room.tick(still ? 0 : dt, tm); inner.tick(dt, tm); if (S.mode !== "inner") bench.tick(dt, tm, touch ? null : ptr);
+    bot.tick(dt, tm); room.tick(still ? 0 : dt, tm); inner.tick(dt, tm); if (S.mode !== "inner") { bench.tick(dt, tm, touch ? null : ptr); arena.tick(dt); }
     if (look && !touch && !pts.size && k >= 1) { look = false; const h = pick(mx, my), a = h?.hot, tip = $("#tip"); hover = a; cvs.classList.toggle("hit", !!a); const s = a && document.elementFromPoint(mx, my) === cvs ? (a.label ? a.label() : t(Z[a.zone].spot)) : ""; tip.hidden = !s; if (s) { tip.textContent = s; tip.style.transform = `translate(${Math.min(mx + 16, W - tip.offsetWidth - 10)}px,${Math.min(my + 18, H - 44)}px)`; } }
     renderer.render(S.mode === "inner" ? inner.sc : scene, cam);
   }
 
   /* ---------- wiring ---------- */
-  Object.assign(U.on, { go: open, close, key: e => bench.key(e, true), extra: (z, i) => z === "fpga" ? bench.controls(i) : null }); addEventListener("keyup", e => bench.key(e, false));
+  Object.assign(U.on, { go: open, close, key: e => bench.key(e, true) || arena.key(e, true), extra: (z, i) => z === "fpga" ? bench.controls(i) : z === "bots" ? arena.controls() : null }); addEventListener("keyup", e => { bench.key(e, false); arena.key(e, false); });
   $("#enter").onclick = () => { S.hero = false; sync(); fly(1.3); }; $("#guide").onclick = menu; $("#back").onclick = () => leave(); $("#bWalk").onclick = () => walk(); $("#bMusic").onclick = music;
   $("#bTime").onclick = () => { S.nightTo = 1 - S.nightTo; document.documentElement.dataset.time = S.nightTo ? "night" : "day"; try { localStorage.setItem("studio-time", S.nightTo); } catch {} };
   try { if (localStorage.getItem("studio-time") === "0") { S.night = S.nightTo = 0; document.documentElement.dataset.time = "day"; } } catch {}

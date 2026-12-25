@@ -8,6 +8,7 @@ window.UI = (() => {
     home: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", exp: "M4 5h16v11H4zM9 20h6M12 16v4", lab: "M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 15h8",
     work: "M5 4h4v16H5zM9 6h4v14H9zM14 7l4-1 3 13-4 1z", fpga: "M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4", wall: "M4 5h16v14H4zM7 16l4-5 3 3 2-2 2 4", tool: "M4 6h16v5H4zM4 13h16v5H4zM10 8.5h4M10 15.5h4",
     next: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6", play: "M7 7h10a5 5 0 0 1 5 5v2a3 3 0 0 1-5.5 1.7L15 14H9l-1.5 1.7A3 3 0 0 1 2 14v-2a5 5 0 0 1 5-5zM8 9v3M6.5 10.5h3M15.5 10.5h.01M17.5 11.5h.01",
+    bots: "M7 9h11v7H7zM7 12L2 17M9 5h7v4M9 19a2 2 0 1 0 0-4a2 2 0 0 0 0 4M17 19a2 2 0 1 0 0-4a2 2 0 0 0 0 4",
     paper: "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6", teach: "M4 5h16v11H4zM8 9h5M8 12h8M8 20l2-4M16 20l-2-4", scan: "M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M12 3a9 9 0 0 1 9 9M12 7a5 5 0 0 1 5 5M3 12a9 9 0 0 0 9 9M7 12a5 5 0 0 0 5 5"
   };
   const icon = k => { const d = el("div"); d.innerHTML = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`; return d.firstChild; };
@@ -21,6 +22,7 @@ window.UI = (() => {
     paper: { n: "Paper", items: P.papers, spot: "Published paper" },
     work: { n: "Projects", items: P.projects, spot: "Bookshelf", intro: "Every book on the middle shelf is a project. Pull one out." },
     fpga: { n: "FPGA", items: P.bench, spot: "FPGA bench: play or look inside", intro: "The bench is switched on. Pick what runs on the screen." },
+    bots: { n: "Battlebot", items: P.arena, spot: "Battlebot arena: drive one" },
     wall: { n: "Results", items: P.results, spot: "Results wall", intro: "Real inputs and outputs from the work." },
     tool: { n: "Skills", items: P.skills, spot: "Tool drawer", intro: "The tools I reach for." },
     teach: { n: "Teaching", items: P.teaching, spot: "Whiteboard", intro: "Courses I helped teach at UIUC." },
@@ -77,7 +79,7 @@ window.UI = (() => {
     $("#text").replaceChildren(el("article", {},
       el("div", { className: "top" }, el("h1", { textContent: P.name }), body.dataset.no3d ? null : el("button", { className: "btn main", textContent: t(S.to3d), onclick: () => showText(false) })),
       body.dataset.no3d ? el("p", { textContent: t(S.no3d) }) : null,
-      el("p", { textContent: t(P.about) }), el("ul", { className: "contact" }, ...contacts()), ...["exp", "lab", "next", "paper", "work", "fpga", "tool", "teach", "play"].map(sec)));
+      el("p", { textContent: t(P.about) }), el("ul", { className: "contact" }, ...contacts()), ...["exp", "lab", "next", "paper", "work", "fpga", "bots", "tool", "teach", "play"].map(sec)));
   }
   function showText(v) { $("#text").hidden = !v; if (v) { textPage(); $("#text").querySelector("button,a")?.focus({ preventScroll: true }); $("#text").scrollTop = 0; } else $("#bText").focus({ preventScroll: true }); }
   function no3d() { body.dataset.no3d = 1; $("#load").classList.add("off"); showText(true); }
@@ -89,7 +91,7 @@ window.UI = (() => {
     $("#lName").textContent = t(S.load); $("#lMsg").textContent = t(S.wait); $("#stage").setAttribute("aria-label", t(S.canvas));
     for (const [id, k] of [["bText", "text"], ["bMusic", "music"], ["bTime", "time"], ["bWalk", "walk"], ["pClose", "close"], ["pPrev", "prev"], ["pNext", "next"]]) { const b = $("#" + id); b.title = t(S[k]); b.setAttribute("aria-label", t(S[k])); }
     const now = $("#nav [aria-current=true]")?.dataset.z;
-    $("#nav").replaceChildren(...["home", "exp", "lab", "next", "paper", "work", "fpga", "wall", "tool", "teach", "play", "scan"].map(z => { const b = el("button", { onclick: () => on.go?.(z) }, icon(z), el("span", { textContent: t(Z[z].n) })); b.dataset.z = z; b.id = "nav-" + z; return b; }));
+    $("#nav").replaceChildren(...["home", "exp", "lab", "next", "paper", "work", "fpga", "bots", "wall", "tool", "teach", "play", "scan"].map(z => { const b = el("button", { onclick: () => on.go?.(z) }, icon(z), el("span", { textContent: t(Z[z].n) })); b.dataset.z = z; b.id = "nav-" + z; return b; }));
     if (now) mark(now);
     if (cur) panel(cur.z, cur.i);
     if (!$("#text").hidden) textPage();

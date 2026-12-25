@@ -210,6 +210,26 @@ window.PROFILE = {
         "A file system, plus serial port and disk drivers",
         "Runs a text Star Trek game and a Rule 30 animation at the same time"
       ]
+    },
+    {
+      spine: "Battlebot", color: "#d9702b",
+      title: "Antweight battlebot", when: "Spring 2026",
+      text: "A 2 lb combat robot with a front lifter, driven from a web page over Wi-Fi. Senior design project for UIUC ECE 445, in a team of three. I worked on the 3D-printed parts and the mechanical assembly.",
+      points: [
+        "An ESP32-S3 runs two gear motors and a servo lifter",
+        "Commands take 78 ms on average, and the robot stops within 250 ms if the link drops",
+        "Early versions reset when the lifter moved: a 1.44 V dip. Giving the servo its own supply fixed it"
+      ],
+      photo: "photos/battlebot.jpg", caption: "The robot with its lid off, showing the controller board and the two gear motors"
+    }
+  ],
+
+  /* Battlebot arena on the floor (lab/arena.js) */
+  arena: [
+    {
+      title: "Battlebot arena", when: "Spring 2026",
+      text: "Two copies of my ECE 445 robot, built from the team's own CAD files. Get the blue lifter under the other robot's side, lift, and tip it over.",
+      points: ["A robot that stays on its side or back for a second loses the round", "The original was driven from a web page too, with the same drive keys", "This is a simulation made for the site. The lifter here is much stronger than the real one"]
     }
   ],
 
