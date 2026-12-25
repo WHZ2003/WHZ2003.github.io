@@ -132,6 +132,11 @@ window.PROFILE = {
   /* Bookshelf: one book per project, spine is printed on it */
   projects: [
     {
+      spine: "Z Agent", color: "#5b6ee0",
+      title: "Z Agent", when: "Since Sep 2026",
+      text: "An AI research agent for microscopy image analysis. Team project."
+    },
+    {
       spine: "Foresight", color: "#d9583b",
       title: "What can robot foresight tell us in words?",
       text: "A small adapter connects the internal foresight states of a frozen InternVLA to a frozen Qwen, so it can describe what the robot is doing.",
