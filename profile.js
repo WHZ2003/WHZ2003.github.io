@@ -8,7 +8,8 @@
 window.PROFILE = {
   name: "Wenhao Zhang",
   sign: "Wenhao's Studio",
-  portrait: "photos/wenhao-zhang.jpg",
+  portrait: "photos/wenhao-zhang.jpg",      // in the About panel
+  deskPhoto: "photos/street-dance.jpg",     // in the frame on the desk
   tagline: "Learning to perceive the world in 3D.",
   about: "I'm a master's student in Computational Science and Engineering at Harvard SEAS. I work on AI perception, 3D reconstruction and geometric learning: recovering the shape of the physical world from images, sensor streams and electromagnetic measurements.",
   contact: [
