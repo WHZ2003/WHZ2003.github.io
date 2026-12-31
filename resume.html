@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wenhao Zhang | Résumé</title>
+<meta name="description" content="Résumé of Wenhao Zhang. M.S. student in Computational Science and Engineering at Harvard, B.S. in Computer Engineering from UIUC (GPA 3.98 / 4.00). Computer vision and machine learning: 3D reconstruction from images, LiDAR and electric fields.">
+<link rel="canonical" href="https://whz2003.github.io/resume.html">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="Wenhao Zhang | Résumé">
+<meta property="og:description" content="M.S. student in Computational Science and Engineering at Harvard. Computer vision and machine learning: 3D reconstruction from images, LiDAR and electric fields.">
+<meta property="og:url" content="https://whz2003.github.io/resume.html">
+<meta property="og:image" content="https://whz2003.github.io/photos/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23122352'/%3E%3Cpath d='M16 6l9 5v10l-9 5-9-5V11z' fill='%23ff6f57'/%3E%3Cpath d='M7 11l9 5 9-5M16 16v10' fill='none' stroke='%23122352' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- the words never wait for the fonts: media="print" keeps a slow font server from blocking the page -->
+<link id="fonts" rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;700&family=ZCOOL+QingKe+HuangYou&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;700&family=ZCOOL+QingKe+HuangYou&display=swap"></noscript>
+<style>
+/* The header is the studio's night sky, the page below it is plain paper.
+   Printing drops the header colors and the pictures and fits one Letter page:
+   that is also how the PDF is made (see README). */
+:root{
+  color-scheme:light;
+  --sky:#0d1c47;--sky2:#24528f;--cream:#f8efe2;--mist:#c3d2ee;
+  --ink:#16224d;--soft:#4b5984;--line:#d6deee;--link:#1f5fae;--coral:#ff6f57;--on:#1a1020;
+  --display:"ZCOOL QingKe HuangYou","Arial Narrow",sans-serif;
+  --body:"Sofia Sans",system-ui,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 var(--body)}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+h1,h2,h3,p,ul{margin:0}ul{padding:0;list-style:none}
+.in{max-width:1240px;margin:0 auto;padding-inline:32px}
+
+/* header */
+.top{background:linear-gradient(var(--sky),var(--sky2));color:var(--cream)}
+.top .in{display:grid;grid-template-columns:1fr auto;gap:40px;align-items:center}
+.who{padding:30px 0 34px}
+h1{font:400 62px/1.05 var(--display)}
+.role{margin-top:12px;font-size:21px;line-height:1.4;font-weight:500}
+.focus{margin-top:4px;color:var(--mist)}
+.contact{display:flex;flex-wrap:wrap;gap:2px 26px;margin-top:12px}
+.contact a{display:inline-block;padding:5px 0;text-decoration-color:var(--coral);text-decoration-thickness:2px;overflow-wrap:anywhere}
+.contact li{padding:5px 0}.contact li:has(a){padding:0}
+.do{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{display:inline-grid;place-items:center;min-height:48px;padding:0 22px;border-radius:12px;background:#122352;color:var(--cream);font-weight:700;text-decoration:none}
+.btn:hover{background:#1d3470}
+.btn.main{background:var(--coral);color:var(--on)}.btn.main:hover{filter:brightness(1.08)}
+.room{display:block;align-self:end;margin:14px 0 18px}
+.room img{display:block;width:344px;height:auto}
+
+/* body: facts on the left, research on the right, projects across the page */
+.cv{display:grid;grid-template-columns:286px 1fr;gap:46px 64px;padding-block:42px 72px;align-items:start}
+.side section+section{margin-top:34px}
+h2{font:400 29px/1.15 var(--display);margin-bottom:14px}
+h3{font-size:19px;line-height:1.35;font-weight:700}
+.nb{white-space:nowrap}.gpa{display:block}
+.as,.when{color:var(--soft)}
+.as::first-letter{text-transform:uppercase}
+.cv a{color:var(--link)}
+.side{font-size:16px;line-height:1.5}
+.side h3{font-size:17px}
+.side .e+.e,.side dl>div+div{margin-top:14px}.co{margin-top:4px}
+.side dl,.side dd{margin:0}.side dt{font-weight:700}
+.res .e+.e{margin-top:34px}
+.res .r{display:flex;flex-wrap:wrap;column-gap:16px}.res h3,.res .pts,.res .go{flex:1 0 100%}
+.main section+section{margin-top:40px}
+.pic{display:grid;grid-template-columns:1fr 252px;column-gap:30px;align-items:start}
+.pic .shot{grid-column:2;grid-row:1}
+.shot{display:block;font-size:14px;line-height:1.4}
+.cv .shot{color:var(--soft);text-decoration:none}.cv a.shot:hover{color:var(--link)}
+.shot img{display:block;width:100%;height:auto;border-radius:8px;margin-bottom:7px}
+.pts{margin-top:7px;padding-left:1.1em;list-style:disc}
+.pts li+li{margin-top:5px}
+.pts li::marker{color:var(--coral)}
+.go{display:flex;flex-wrap:wrap;gap:0 14px;margin-top:3px;color:var(--soft);align-items:baseline}
+.go a{padding:4px 0;font-weight:500}
+.proj{grid-column:1/-1}
+.proj .list{display:grid;grid-template-columns:repeat(3,1fr);gap:42px 44px}
+.proj article{display:grid;grid-template-rows:subgrid;grid-row:span 2;row-gap:10px;align-content:start}   /* the titles in a row line up, however long the captions are */
+.proj .tx{margin-top:4px}
+.more{margin-top:34px}
+.paper{display:none}
+
+@media(max-width:1020px){
+  .cv{display:flex;flex-direction:column;align-items:stretch;gap:38px;max-width:760px;padding-block:34px 60px}
+  .side{display:contents}.side section+section{margin-top:0}.teach{order:9}
+  .side section{font-size:17px}.side h3{font-size:19px}
+  .proj .list{grid-template-columns:1fr 1fr;gap:38px 36px}
+  .top .in{max-width:760px}.room img{width:250px}
+}
+@media(max-width:700px){
+  .in{padding-inline:20px}
+  .top .in{grid-template-columns:1fr}.room{display:none}
+  .who{padding:26px 0 26px}
+  h1{font-size:46px}.role{font-size:19px;margin-top:8px}
+  .contact{flex-direction:column;gap:0;margin-top:8px}
+  .contact a{padding:8px 0}
+  .btn{flex:1 1 auto;padding:0 16px}
+  .pic{display:flex;flex-direction:column;align-items:stretch}
+  .pic .shot{order:2;margin-top:14px}
+  .proj .list{grid-template-columns:1fr}
+  .go a{padding:9px 0}
+}
+
+@page{size:letter;margin:.35in .5in}
+@media print{
+  :root{--ink:#000;--soft:#000;--link:#000;--body:Calibri,Carlito,"Segoe UI",Arial,sans-serif}
+  *{font-variant-ligatures:none!important}   /* no joined letters: some application systems lose them. font: in a rule below would switch them on again */
+  body{font-size:10pt;line-height:1.15}
+  a{text-decoration:none}
+  .focus,.do,.room,.shot,.web{display:none!important}
+  .paper{display:revert}.gpa{display:inline}
+  .in,.top .in{max-width:none;padding:0;display:block}
+  .top{background:none;color:#000}
+  .who{padding:0;display:grid;grid-template-columns:1fr auto;column-gap:18pt;align-items:end}
+  h1{font-size:25pt;line-height:1}
+  .role{font-size:10.5pt;line-height:1.3;margin:3pt 0 0;font-weight:400}
+  .contact{justify-content:flex-end;gap:0 10pt;margin:0;width:200pt;grid-column:2;grid-row:1/3}
+  .contact li,.contact li:has(a),.contact a{padding:0}.contact li:nth-child(-n+2){flex:1 0 100%;text-align:right}
+  .cv{display:flex;flex-direction:column;align-items:stretch;gap:0;max-width:none;padding:0}
+  .side,.main{display:contents}.res{order:1}.pub{order:2}.proj{order:3}.teach{order:4}
+  .cv section,.cv section+section{margin-top:4.5pt;font-size:10pt;line-height:1.15}
+  h2{font:700 11.5pt/1.2 var(--body);margin:0 0 2.5pt;padding-bottom:.5pt;border-bottom:.75pt solid #000}
+  h3,.side h3{font-size:10pt;line-height:1.15}
+  .side dl>div+div{margin-top:0}.side dt,.side dd{display:inline}.side dt::after{content:": "}
+  .side dl{display:flex;flex-wrap:wrap;column-gap:14pt}.side dl>div:nth-child(2),.side dl>div:nth-child(3){flex:0 0 100%;order:1}   /* languages and tools share the first line */
+  .teach .tx{display:none}
+  .pic,.proj .list,.proj article{display:block}
+  .res .e+.e,.side .e+.e,.proj article+article{margin-top:2.4pt}
+  /* title, who with, links and date share one line */
+  .r,.res .r{display:flex;flex-wrap:wrap;column-gap:0}
+  .cv .r>*{flex:0 1 100%;order:5}
+  .cv .r>h3{flex:0 0 auto;order:1}.cv .r>.as{flex:0 0 auto;order:2}.r>.as::before{content:", "}.as::first-letter{text-transform:none}
+  .cv .r>.go{flex:0 0 auto;order:3;margin:0 0 0 8pt}.cv .r>.when{flex:0 0 auto;order:4;margin-left:auto}
+  .cv .one>.tx{flex:0 0 auto;order:3;margin-left:3pt}.one>h3::after{content:":"}
+  .side .r:has(.co)::after{content:"";flex:0 0 100%;order:5}.cv .r>.deg,.cv .r>.co{flex:0 0 auto;order:6;margin:0}.co::before{content:".\a0"}.co b{font-weight:400}   /* degree and courses share the second line */
+  .go a{padding:0;font-weight:400;text-decoration:underline}.go::before{content:"("}.go::after{content:")"}.go{gap:0}
+  .proj .tx{margin:0}
+  .pts{margin:0;padding-left:1.15em}.pts li+li{margin-top:0}.pts li::marker{color:#000}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="in">
+    <div class="who">
+      <h1>Wenhao Zhang</h1>
+      <p class="role web">M.S. student in Computational Science and Engineering at Harvard</p>
+      <p class="role paper">Computer vision and machine learning for 3D reconstruction</p>
+      <p class="focus">I work on computer vision and machine learning for 3D reconstruction.</p>
+      <!-- When you know the role and dates, write them here:
+      <p class="focus">Looking for ...</p> -->
+      <ul class="contact">
+        <li>Cambridge, MA</li>
+        <li><a href="mailto:wenhaozhang@fas.harvard.edu">wenhaozhang@fas.harvard.edu</a></li>
+        <li><a href="https://github.com/WHZ2003">github.com/WHZ2003</a></li>
+        <li class="paper"><a href="https://whz2003.github.io/">whz2003.github.io</a></li>
+      </ul>
+      <p class="do"><a class="btn main" href="Wenhao-Zhang-Resume.pdf" download>Download PDF</a><a class="btn" href="./">Open my 3D studio</a></p>
+    </div>
+    <a class="room" href="./" aria-label="Open the 3D studio"><img src="photos/studio.webp" width="344" height="282" alt="My website as a small 3D room: a desk, a cabinet of research models, a rack of projects, a robot and a battlebot arena"></a>
+  </div>
+</header>
+
+<main class="in cv">
+  <div class="side">
+    <section>
+      <h2>Education</h2>
+      <div class="e r">
+        <h3>Harvard University</h3>
+        <p class="deg">M.S. in Computational Science and Engineering</p>
+        <p class="when">Aug 2026 – May 2028 (expected)</p>
+        <p class="co"><b>Courses:</b> Computer Graphics, Stochastic Methods in AI</p>
+      </div>
+      <div class="e r">
+        <h3>University of Illinois <span class="nb">Urbana-Champaign</span> (UIUC)</h3>
+        <p class="deg">B.S. in Computer Engineering<span class="paper">, </span><b class="gpa">GPA 3.98 / 4.00</b></p>
+        <p class="when">Aug 2022 – May 2026</p>
+        <p class="co"><b>Courses:</b> Deep Learning for Computer Vision, Applied Machine Learning</p>
+      </div>
+    </section>
+    <section>
+      <h2>Technical skills</h2>
+      <dl>
+        <div><dt>Programming</dt><dd>Python, C/C++, Julia, SystemVerilog, RISC-V assembly</dd></div>
+        <div><dt>Deep learning</dt><dd>PyTorch, diffusion models, Diffusion Transformers, vision-language models</dd></div>
+        <div><dt>3D vision and graphics</dt><dd>3D reconstruction, SDFs, occupancy networks, triplanes, point clouds, Marching Cubes</dd></div>
+        <div><dt>Systems and tools</dt><dd>CUDA, OpenCV, ROS, Linux, Git, LaTeX</dd></div>
+      </dl>
+    </section>
+    <section class="teach">
+      <h2>Teaching</h2>
+      <div class="e r">
+        <h3>CS 374: Algorithms and Models of Computation</h3>
+        <p class="as">course assistant, UIUC</p>
+        <p class="when">Sep 2025 – May 2026</p>
+        <p class="tx">Led office hours on algorithm design, dynamic programming, automata and complexity, and wrote a dynamic programming guide.</p>
+      </div>
+      <div class="e r">
+        <h3>ECE 220: Computer Systems &amp; Programming</h3>
+        <p class="as">course assistant and grader, UIUC</p>
+        <p class="when">Jan 2024 – May 2026</p>
+        <p class="tx">Held office hours, helped students debug C and low-level programs, and graded assignments.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="main">
+    <section class="res">
+      <h2>Research experience</h2>
+      <article class="e">
+        <div class="r">
+          <h3>Continual learning with frozen vision-language models</h3>
+          <p class="as">graduate researcher, Prof. Qianqian Wang, Harvard</p>
+          <p class="when">Oct 2026 – present</p>
+          <ul class="pts">
+            <li>Studying how a frozen vision-language model can keep learning<span class="web"> from experience</span>: its weights stay fixed, while an agent harness<span class="web"> around it</span> writes, retrieves and updates an external memory. Early stage: designing experiments on what to store, consolidate and revise.</li>
+          </ul>
+        </div>
+      </article>
+      <article class="e pic">
+        <a class="shot" href="./#research/em2mesh"><img src="photos/thumb-em.jpg" width="560" height="420" alt="Left: a simulated electric field. Right: the laptop shape reconstructed from it">Simulated electric field in, laptop out. A selected validation example</a>
+        <div class="r">
+          <h3>3D mesh reconstruction from electric fields</h3>
+          <p class="as">research assistant, Prof. Zhen Peng, UIUC</p>
+          <p class="when">Feb 2026 – Aug 2026</p>
+          <ul class="pts">
+            <li>Developed EM2Mesh, a learning-based pipeline that recovers a 3D mesh from a single noisy 2D electric-field map, despite severe depth ambiguity and clutter. Trained and validated on simulated fields, with different objects for each.</li>
+            <li>Designed a two-stage framework: an autoencoder learns a triplane shape prior with an SDF decoder, then a CNN maps the field into it. Also evaluated occupancy representations and coordinate-based decoders.</li>
+          </ul>
+        </div>
+      </article>
+      <article class="e pic">
+        <a class="shot" href="./#research/fast-livo2"><img src="photos/thumb-lidar.jpg" width="560" height="420" loading="lazy" alt="Colored point cloud of a campus building, a road and trees">Outdoor campus reconstruction</a>
+        <div class="r">
+          <h3>World-aligned 3D mapping with <span class="nb">FAST-LIVO2</span></h3>
+          <p class="as">research assistant</p>
+          <p class="when">May 2026 – Jul 2026</p>
+          <ul class="pts">
+            <li>Deployed FAST-LIVO2 (LiDAR-inertial-visual odometry for SLAM) on a custom camera–LiDAR–IMU platform with Hikrobot CS016 and Livox MID-360 sensors. Integrated synchronized streams in ROS and calibrated camera intrinsics and LiDAR–camera extrinsics.</li>
+            <li>Resolved synchronization, distortion, projection and point-cloud artifacts; points on flat surfaces scatter by about <span class="nb">2 cm</span> (RMS). Added an external positioning antenna as the reference and aligned LiDAR trajectories to world coordinates.</li>
+          </ul>
+        </div>
+      </article>
+      <article class="e pic">
+        <a class="shot" href="./#research/cast"><img src="photos/thumb-city.jpg" width="560" height="420" loading="lazy" alt="Left: a photo of towers and a boat. Right: the same towers and boat as separate 3D objects">One photo in, 3D scene out. A test on an ordinary city photo: the Tripo3D service made these meshes, the local version uses TripoSR</a>
+        <div class="r">
+          <h3>Single-image 3D scene reconstruction with CAST</h3>
+          <p class="as">research assistant, Prof. Zhen Peng, UIUC</p>
+          <p class="when">Oct 2025 – Jan 2026</p>
+          <ul class="pts">
+            <li>Adapted Junjie Wang's unofficial implementation of CAST (SIGGRAPH 2025) for post-disaster analysis. Replaced remote APIs with local models, including Qwen3-VL-8B and TripoSR, for end-to-end inference in about <span class="nb">10–20 GB</span> of GPU memory.</li>
+            <li>Replaced Blender with an OpenCV renderer<span class="web"> and unified depth, pose and rendering coordinates</span>. Evaluated <span class="web">segmentation, occlusion completion, meshes and pose on </span>about 20 scenes<span class="web">,</span> and fed the geometry into <span class="web">a Monte Carlo</span><span class="paper">an</span> EM-wave simulation.</li>
+          </ul>
+          <p class="go"><a href="https://github.com/WHZ2003/CAST">Code</a></p>
+        </div>
+      </article>
+      <article class="e">
+        <div class="r">
+          <h3>Computational modeling of decision making in mice</h3>
+          <p class="as">research assistant, Prof. Ivan Thomas Abraham, UIUC</p>
+          <p class="when">Jan 2025 – Apr 2026</p>
+          <ul class="pts">
+            <li>Developed a differentiable model in Julia that emulates a mouse's choices trial by trial, extending discrete-state <span class="nb">GLM-HMMs</span> with continuous attention and feedback-dependent transitions. On held-out sessions it picks the mouse's side on about <span class="nb">75% of trials</span>.</li>
+          </ul>
+        </div>
+      </article>
+    </section>
+
+    <section class="res">
+      <h2>Industry experience</h2>
+      <article class="e">
+        <div class="r">
+          <h3>Novasky Technology: airport runway debris detection</h3>
+          <p class="as">digital image processing intern, Changsha, China</p>
+          <p class="when">Jun 2023 – Aug 2023</p>
+          <ul class="pts">
+            <li>Developed a real-time pipeline that detects foreign objects on airport runways; compared ViBe++, ViBe, Gaussian mixture models, KNN, optical flow and temporal difference in changing weather and light.</li>
+            <li>Cut false alarms<span class="web"> from moving backgrounds</span> with region-of-interest filtering and <span class="web">morphological processing</span><span class="paper">morphology</span><span class="web">, and</span><span class="paper">;</span> ran <span class="web">frame </span>capture, analysis and <span class="web">result </span>transmission in parallel threads.</li>
+          </ul>
+        </div>
+      </article>
+    </section>
+
+    <section class="pub">
+      <h2>Publication</h2>
+      <p>I. Abraham, S. Ajmera, <b>W. Zhang</b>, A. M. Leaver, B. P. Sutton, J. E. Peelle, F. T. Husain. <a href="https://doi.org/10.1016/j.neurobiolaging.2026.12.006">Multi-site MRI analysis of regional differences in brain morphometry associated with age, hearing loss, and tinnitus across the adult lifespan</a>. <i>Neurobiology of Aging</i>, <span class="web"><span class="nb">vol. 171, pp. 71–82,</span> March 2027 (online Dec 2026).</span><span class="paper">online Dec 2026.</span></p>
+    </section>
+  </div>
+
+  <section class="proj">
+    <h2>Selected projects</h2>
+    <div class="list">
+      <article>
+        <a class="shot" href="./#projects/dit-ddpm"><img src="photos/thumb-dit.webp" width="726" height="484" loading="lazy" alt="Fifteen generated handwritten digits, white on black">MNIST digits generated after 100 training epochs</a>
+        <div class="r">
+          <h3>Diffusion Transformers and DDPM image generation</h3>
+          <p class="as paper">UIUC CS 444 with Yuhui Liu</p>
+          <p class="when">Spring 2026</p>
+          <p class="tx">Implemented <span class="web">a Diffusion Transformer (patch embeddings, multi-head attention) with DDPM and <span class="nb">flow-matching</span> training and sampling </span>in PyTorch on MNIST. FID on 1,000 samples<span class="web"> (lower is better)</span>: 82 with DDPM (course target: <span class="nb">120–150</span>), 49 with flow matching.<span class="web"> UIUC CS 444 coursework with <span class="nb">Yuhui Liu</span>.</span></p>
+          <p class="go"><a href="https://github.com/WHZ2003/Deep-Learning-in-Computer-Vision">Code</a></p>
+        </div>
+      </article>
+      <article>
+        <a class="shot" href="./#projects/fourier"><img src="photos/thumb-fourier.webp" width="726" height="484" loading="lazy" alt="The same anime scene twice, slightly noisy on the left and clean on the right">A 128 × 128 image learned from pixel coordinates (left) and the original (right)</a>
+        <div class="r">
+          <h3>Fourier-feature networks for images and 3D shapes</h3>
+          <p class="as paper">UIUC CS 444 with Yuhui Liu</p>
+          <p class="when">Spring 2026</p>
+          <p class="tx"><span class="web">Wrote a NumPy network that learns an image from pixel coordinates; Fourier features raise held-out PSNR from 23 to <span class="nb">37 dB</span> on a <span class="nb">32 × 32</span> test pattern. Extended it to 3D in PyTorch with signed distance, color and Marching Cubes. CS 444 coursework with <span class="nb">Yuhui Liu</span>.</span><span class="paper">In NumPy, Fourier features raise held-out PSNR from 23 to 37 dB on a 32 × 32 test pattern. Extended to 3D shapes in PyTorch.</span></p>
+          <p class="go"><a href="https://github.com/WHZ2003/Deep-Learning-in-Computer-Vision/tree/main/assignments/mp2-neural-networks">Code</a></p>
+        </div>
+      </article>
+      <article>
+        <a class="shot" href="./#projects/foresight"><img src="photos/thumb-foresight.webp" width="726" height="484" loading="lazy" alt="Two camera frames: a robot arm holds a bowl, then lowers it toward a plate">Qwen on this LIBERO clip, one of the 11 matches: “The gripper lowers the held patterned bowl toward the striped plate while keeping its fingers closed around the rim.”</a>
+        <div class="r">
+          <h3>Robot foresight in words</h3>
+          <p class="when">Sep 2026</p>
+          <p class="tx">Trained a small adapter that lets a frozen Qwen describe what a robot is doing from the internal states of a frozen InternVLA. Exploratory: <span class="nb">11 of 16</span> sentences fully matched the clip, <span class="nb">1 of 16</span> with an averaged input (AI-judged; clips reused in development).</p>
+          <p class="go"><a href="https://github.com/WHZ2003/InternVLA-A1.5-Intrepretation">Code</a></p>
+        </div>
+      </article>
+      <article>
+        <a class="shot" href="./#projects/z-agent"><img src="photos/thumb-zagent.webp" width="726" height="484" loading="lazy" alt="A colony of rod-shaped bacteria, gray on the left half, with single cells colored on the right half">A bacteria colony (left) and the cells <span class="nb">Z Agent</span> marked in it (right). Images: TOIAM, Seiffarth et al., <span class="nb">CC BY 4.0</span></a>
+        <div class="r one">
+          <h3>Z Agent</h3>
+          <p class="when">Since Sep 2026</p>
+          <p class="tx">An AI research agent for microscopy image analysis. Team project.</p>
+        </div>
+      </article>
+      <article>
+        <a class="shot" href="./#projects/risc-v-os"><img src="photos/thumb-os.webp" width="984" height="656" loading="lazy" alt="A text terminal with a star map and the status of a spaceship">Super Star Trek running as a user program on our kernel</a>
+        <div class="r one">
+          <h3>Unix-like operating system on RISC-V</h3>
+          <p class="when">Fall 2024</p>
+          <p class="tx">Team project<span class="web"> for UIUC ECE 391,</span> in C and <span class="web">RISC-V </span>assembly: virtual memory, <span class="web">fork and exec, system calls, file system and drivers.</span><span class="paper">processes, file system.</span></p>
+          <p class="go"><a href="https://whz2003.github.io/#fpga/risc-v-os"><span class="web">Boot an early build in your browser</span><span class="paper">Demo</span></a></p>
+        </div>
+      </article>
+      <article>
+        <a class="shot" href="./#projects/fpga-game"><img src="photos/thumb-fpga.webp" width="640" height="427" loading="lazy" alt="Pixel art of a neon street at night with two small fighters and red health bars">A frame drawn from the game's sprite memories</a>
+        <div class="r one">
+          <h3>Two-player fighting game on an FPGA</h3>
+          <p class="when">Spring 2024</p>
+          <p class="tx"><span class="web">Final project for UIUC ECE 385: wrote the fighters, graphics and music as SystemVerilog hardware, with HDMI and a USB keyboard.</span><span class="paper">Fighters, graphics and music in SystemVerilog hardware.</span></p>
+          <p class="go"><a href="https://whz2003.github.io/#fpga/fighting-game"><span class="web">Play a browser version</span><span class="paper">Demo</span></a></p>
+        </div>
+      </article>
+    </div>
+    <p class="web more">Four more projects, the full course list and playable demos are in <a href="./">the 3D studio</a>.</p>
+  </section>
+</main>
+</body>
+</html>

@@ -8,16 +8,16 @@ window.Sky = (room, U) => {
   const rgb = h => new T.Vector3(...[1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255));
   /* cool on the left, warm on the right, like the two walls. face and edge are opacities */
   const LOOK = { night: { cool: rgb("#6ea6ff"), warm: rgb("#ff8a78"), face: .17, edge: .36, dot: .8 }, day: { cool: rgb("#5b7fc4"), warm: rgb("#d9563f"), face: .17, edge: .34, dot: .55 } };
-  const u = { uT: { value: 40 }, uG: { value: still ? 1 : 0 }, uDim: { value: 1 }, uQuiet: { value: 1 }, uWide: { value: 1 }, uRes: { value: new T.Vector2(1, 1) }, uPx: { value: 1 }, uCool: { value: LOOK.night.cool.clone() }, uWarm: { value: LOOK.night.warm.clone() }, uFace: { value: .15 }, uEdge: { value: .34 }, uDot: { value: .8 } };
+  const u = { uT: { value: 40 }, uG: { value: still ? 1 : 0 }, uDim: { value: 1 }, uQuiet: { value: 1 }, uWide: { value: 1 }, uText: { value: .36 }, uRes: { value: new T.Vector2(1, 1) }, uPx: { value: 1 }, uCool: { value: LOOK.night.cool.clone() }, uWarm: { value: LOOK.night.warm.clone() }, uFace: { value: .15 }, uEdge: { value: .34 }, uDot: { value: .8 } };
 
   /* how complete the sky is in a direction d: broad patches that wander, one full change in about a minute */
   const GROW = `uniform float uT,uG;
     float grow(vec3 d){return sin(d.x*8.3+uT*.15+1.5*sin(d.z*5.1-uT*.1))+sin(d.y*9.1-uT*.12+d.x*4.3)+sin(d.z*7.7+uT*.08+d.y*5.9)+.1+(uG-1.)*4.6;}
     vec3 turn(vec3 p,vec3 a,float r){return p*cos(r)+cross(a,p)*sin(r)+a*dot(a,p)*(1.-cos(r));}`;
   const TINT = `uniform vec3 uCool,uWarm;vec3 tint(vec3 d){return mix(uCool,uWarm,smoothstep(-.35,.5,dot(d,vec3(.707,0.,-.707))));}`;
-  /* quieter behind the introduction: the left side on wide screens, the top on phones */
-  const QUIET = `uniform float uDim,uQuiet,uWide;uniform vec2 uRes;
-    float quiet(){vec2 p=gl_FragCoord.xy/uRes;float q=uWide>.5?smoothstep(.24,.5,p.x):smoothstep(.74,.56,p.y);return uDim*mix(1.,mix(.3,1.,q),uQuiet);}`;
+  /* quieter behind the introduction: the left side on wide screens, the top on phones. uText is where the words end */
+  const QUIET = `uniform float uDim,uQuiet,uWide,uText;uniform vec2 uRes;
+    float quiet(){vec2 p=gl_FragCoord.xy/uRes;float q=uWide>.5?smoothstep(uText-.12,uText+.14,p.x):1.-smoothstep(uText-.12,uText,p.y);return uDim*mix(1.,mix(.3,1.,q),uQuiet);}`;
   const mat = (vertexShader, fragmentShader) => new T.ShaderMaterial({ uniforms: u, vertexShader, fragmentShader, transparent: true, depthWrite: false, side: T.DoubleSide, forceSinglePass: true });
   const geo = o => { const g = new T.BufferGeometry(); for (const k in o) g.setAttribute(k, new T.Float32BufferAttribute(o[k][0], o[k][1])); return g; };
   const add = (o, n) => { o.frustumCulled = false; o.raycast = () => {}; o.renderOrder = n; root.add(o); return o; };
@@ -69,7 +69,7 @@ window.Sky = (room, U) => {
   const paint = n => { const a = LOOK.day, b = LOOK.night; u.uCool.value.lerpVectors(a.cool, b.cool, n); u.uWarm.value.lerpVectors(a.warm, b.warm, n); for (const [k, q] of [["uFace", "face"], ["uEdge", "edge"], ["uDot", "dot"]]) u[k].value = a[q] + (b[q] - a[q]) * n; };
   return {
     root, u,
-    size(w, h, px) { u.uRes.value.set(w * px, h * px); u.uPx.value = px; u.uWide.value = w > 860 ? 1 : 0; },
+    size(w, h, px, wide, text) { u.uRes.value.set(w * px, h * px); u.uPx.value = px; u.uWide.value = wide ? 1 : 0; u.uText.value = text; },
     /* st: { hero, scan, close, night (0 to 1), to (where night is heading) }. Switching day and night lets the sky fall apart and build itself again */
     tick(dt, st) {
       const go = (k, v, r) => { const x = u[k]; x.value += (v - x.value) * Math.min(1, dt * r); }; go("uQuiet", st.hero ? 1 : 0, 2.5); go("uDim", st.scan ? .4 : st.close ? .7 : 1, 2.5);
